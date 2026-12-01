@@ -99,7 +99,7 @@ npm run build:content      # sync:notion && astro build（CI/本地完整链路�
 | `NOTION_WEBHOOK_VERIFICATION_SECRET` | 加密 | webhook 验签 |
 | `CLOUDFLARE_DEPLOY_HOOK_URL` | 加密 | webhook 触发部署 |
 
-`SITE`、`PUBLIC_CWD_API_BASE_URL`、`PUBLIC_CWD_SITE_ID` 不需要配置：生产构建默认使用 `https://blog.kiwi.moe`、`https://blog.kiwi.moe/api/cwd` 和 `mojian`，预览构建的站点地址取 `CF_PAGES_URL`。需要覆盖时再加同名变量。
+`SITE`、`PUBLIC_CWD_API_BASE_URL`、`PUBLIC_CWD_SITE_ID` 不需要配置：生产构建默认使用 `https://blog.kiwi.moe`、`https://blog.kiwi.moe/api/cwd` 和 `mojian`，预览构建的站点地址取 `CF_PAGES_URL`，且默认不加载评论组件，避免预览页的评论写进线上。需要覆盖时再加同名变量。
 
 `wrangler.toml` 不含 `pages_build_output_dir`，Cloudflare Pages 不会读取它；它只用于 `npm run generate:function-types` 生成 `functions/types.d.ts`。
 

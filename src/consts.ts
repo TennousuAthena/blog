@@ -25,12 +25,14 @@ export const SOCIAL = {
 
 /**
  * CWD comment system — https://cwd.js.org/
- * Production builds default to the deployed API; PUBLIC_CWD_* env vars override.
- * An empty apiBaseUrl (the dev default) shows a setup hint instead of the widget.
+ * Builds for the production site default to the deployed API; PUBLIC_CWD_* env vars override.
+ * An empty apiBaseUrl (dev and preview default) shows a setup hint instead of the widget,
+ * so preview deployments cannot post into live threads.
  */
 export const CWD = {
 	apiBaseUrl:
-		import.meta.env.PUBLIC_CWD_API_BASE_URL ?? (import.meta.env.PROD ? `${SITE_URL}/api/cwd` : ''),
+		import.meta.env.PUBLIC_CWD_API_BASE_URL ??
+		(import.meta.env.SITE === SITE_URL ? `${SITE_URL}/api/cwd` : ''),
 	siteId: import.meta.env.PUBLIC_CWD_SITE_ID ?? 'mojian',
 	/** Lock widget version for stability */
 	widgetVersion: '0.1.11',
