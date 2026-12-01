@@ -53,14 +53,35 @@ const links = [
 	const toggle = document.querySelector('.nav-toggle');
 	const nav = document.querySelector('#site-nav');
 
-	toggle?.addEventListener('click', () => {
-		const next = toggle.getAttribute('aria-expanded') !== 'true';
+	const header = document.querySelector('.site-header');
+
+	const setOpen = (next: boolean) => {
+		if (!toggle) return;
 		toggle.setAttribute('aria-expanded', String(next));
 		toggle.setAttribute(
 			'aria-label',
 			toggle.getAttribute(next ? 'data-nav-close' : 'data-nav-open') || '',
 		);
 		nav?.classList.toggle('is-open', next);
+	};
+	const isOpen = () => toggle?.getAttribute('aria-expanded') === 'true';
+
+	toggle?.addEventListener('click', () => {
+		const next = !isOpen();
+		setOpen(next);
+		// The panel sits before the toggle in tab order, so move focus into it
+		if (next) nav?.querySelector('a')?.focus();
+	});
+
+	header?.addEventListener('keydown', (event) => {
+		if ((event as KeyboardEvent).key !== 'Escape' || !isOpen()) return;
+		setOpen(false);
+		(toggle as HTMLElement).focus();
+	});
+
+	header?.addEventListener('focusout', (event) => {
+		const next = (event as FocusEvent).relatedTarget;
+		if (isOpen() && next instanceof Node && !header.contains(next)) setOpen(false);
 	});
 </script>
 

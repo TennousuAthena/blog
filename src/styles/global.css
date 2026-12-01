@@ -43,6 +43,8 @@
 }
 
 html {
+	/* Keep anchor targets clear of the 64px sticky header */
+	scroll-padding-top: 80px;
 	scroll-behavior: smooth;
 	text-size-adjust: 100%;
 	-webkit-font-smoothing: antialiased;
