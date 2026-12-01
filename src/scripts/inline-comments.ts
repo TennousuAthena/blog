@@ -442,7 +442,7 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 			field.setAttribute('autocomplete', autocomplete);
 			return field;
 		};
-		const known = Boolean(user.name && user.email) && !editingUser;
+		const known = Boolean(saved.name && saved.email) && !editingUser;
 		const nameField = input('name', 'text', t.name, user.name, 'nickname');
 		const emailField = input('email', 'email', t.email, user.email, 'email');
 		nameField.hidden = emailField.hidden = known;
