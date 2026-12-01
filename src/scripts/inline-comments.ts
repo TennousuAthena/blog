@@ -297,6 +297,8 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 	// ---- panel --------------------------------------------------------------
 
 	function openPanel(list: Thread[], anchorEl: Element | null, opener: HTMLElement | null) {
+		// Same discussion again (e.g. its highlight was clicked while composing): keep the form as it is.
+		if (open && open.threads.length === list.length && open.threads.every((thread, i) => thread === list[i])) return;
 		open = { threads: list, anchorEl, opener };
 		replyTo = null;
 		needsAdminKey = false;
