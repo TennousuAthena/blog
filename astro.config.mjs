@@ -10,7 +10,12 @@ import rehypeKatex from 'rehype-katex';
 import mermaid from 'astro-mermaid';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
-const site = (env.SITE || process.env.SITE || 'http://localhost:4321').replace(/\/$/, '');
+// Cloudflare Pages production builds need no SITE variable.
+const fallbackSite =
+	process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'main'
+		? 'https://blog.kiwi.moe'
+		: process.env.CF_PAGES_URL || 'http://localhost:4321';
+const site = (env.SITE || process.env.SITE || fallbackSite).replace(/\/$/, '');
 
 /** Neutral light palette — see DESIGN.md */
 const mermaidLight = {
