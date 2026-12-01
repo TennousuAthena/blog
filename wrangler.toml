@@ -1,11 +1,13 @@
-name = "mojian-ink-atelier"
+name = "kiwi-blog"
 compatibility_date = "2026-07-13"
-pages_build_output_dir = "dist"
 
-# Pages Functions runtime bindings — values are injected as encrypted secrets
-# via `wrangler pages secret put` or the Cloudflare dashboard. Declared here
-# only so `wrangler types` emits a stable `Env` interface for functions/types.d.ts.
+# This file only feeds `wrangler types` (functions/types.d.ts) and local
+# `wrangler pages dev dist`. It deliberately omits `pages_build_output_dir`,
+# so Cloudflare Pages ignores it and the dashboard stays the source of truth
+# for build settings, variables and secrets.
 # Do NOT put real secret values in this file.
 [vars]
 NOTION_DATA_SOURCE_ID = ""
+NOTION_WEBHOOK_VERIFICATION_SECRET = ""
+CLOUDFLARE_DEPLOY_HOOK_URL = ""
 SITE = "https://blog.kiwi.moe"
