@@ -712,9 +712,16 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 	}).observe(scope);
 
 	/** Quote links in the admin panel and notifications end in `#b-<block>-<offset>`. */
+	let hashKey: string | null = null;
+
 	function openFromHash() {
 		const id = /^#b-([a-z0-9]+-\d+)$/.exec(location.hash)?.[1];
-		if (!id) return;
+		if (!id) {
+			// Navigating away from a quote link (e.g. Back) closes the discussion it opened.
+			if (hashKey && open?.threads.length === 1 && open.threads[0].key === hashKey) closePanel(false);
+			hashKey = null;
+			return;
+		}
 		const thread = threads.find((item) => item.ids.includes(id));
 		if (!thread) {
 			closePanel(false);
@@ -728,6 +735,7 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		const anchorEl = thread.loc ? markFor(thread.key) : orphanButton;
 		anchorEl?.scrollIntoView({ block: 'center' });
 		openPanel([thread], anchorEl, anchorEl);
+		hashKey = thread.key;
 	}
 
 	window.addEventListener('hashchange', openFromHash);
