@@ -540,12 +540,13 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 	}
 
 	async function reloadKeepingPanel() {
-		const keys = new Set(open?.threads.map((thread) => thread.key));
+		const keys = open?.threads.map((thread) => thread.key) ?? [];
 		const state = open;
 		draft = null;
 		await load();
 		if (!state) return;
-		const list = threads.filter((thread) => keys.has(thread.key));
+		// Same order as before, so the composer keeps targeting the passage the reader opened.
+		const list = keys.flatMap((key) => threads.find((thread) => thread.key === key) ?? []);
 		if (!list.length) return closePanel(false);
 		const mark = markFor(list[0].key);
 		open = { threads: list, anchorEl: mark ?? state.anchorEl, opener: mark ?? state.opener };
