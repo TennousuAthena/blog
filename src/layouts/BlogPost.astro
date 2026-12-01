@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Comments from '../components/Comments.astro';
+import InlineComments from '../components/InlineComments.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import TagList from '../components/TagList.astro';
 import type { Lang } from '../i18n/ui';
@@ -51,9 +52,13 @@ const markdownUrl = postMarkdownPath(post, lang);
 			)
 		}
 
-		<div class="prose">
-			<slot />
+		<div class="ic-scope" data-ic-scope>
+			<div class="prose" data-ic-prose>
+				<slot />
+			</div>
 		</div>
+
+		<InlineComments lang={lang} postSlug={commentSlug(post)} postTitle={title} />
 
 		<Comments lang={lang} postSlug={commentSlug(post)} postTitle={title} />
 	</article>
