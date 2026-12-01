@@ -696,11 +696,18 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 	});
 
 	let frame = 0;
+	let wasSheet = isSheet();
 	new ResizeObserver(() => {
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(() => {
 			renderRail();
 			positionPanel();
+			// The panel just became a bottom sheet: bring the passage back above it.
+			const sheet = isSheet();
+			if (sheet && !wasSheet && open?.anchorEl && prose.contains(open.anchorEl)) {
+				open.anchorEl.scrollIntoView({ block: 'start' });
+			}
+			wasSheet = sheet;
 		});
 	}).observe(scope);
 
