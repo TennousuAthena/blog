@@ -32,7 +32,7 @@ const en = ui.en;
 		<a class="skip-link" href="#main">{t('skip')}</a>
 		<Header lang={lang} />
 		<main id="main">
-			<div class="not-found page container" data-zh-message={zh['404.message']} data-en-message={en['404.message']} data-zh-home={zh['404.home']} data-en-home={en['404.home']}>
+			<div class="not-found page container" data-zh-message={zh['404.message']} data-en-message={en['404.message']} data-zh-home={zh['404.home']} data-en-home={en['404.home']} data-en-nav={JSON.stringify([en['nav.blog'], en['nav.tags'], en['nav.about'], en['nav.rss']])} data-en-skip={en['skip']}>
 				<h1>404</h1>
 				<p class="not-found__message">{t('404.message')}</p>
 				<a class="more-link" href={localePath('/', lang)}>
@@ -63,6 +63,18 @@ const en = ui.en;
 				if (msgEl && msg) msgEl.textContent = msg;
 				if (homeEl && home) homeEl.textContent = home;
 				if (linkEl) linkEl.setAttribute('href', '/en/');
+
+				var skipEl = document.querySelector('.skip-link');
+				if (skipEl) skipEl.textContent = root.getAttribute('data-en-skip') || skipEl.textContent;
+
+				var labels = JSON.parse(root.getAttribute('data-en-nav') || '[]');
+				document.querySelectorAll('.site-nav a').forEach(function (a, i) {
+					if (labels[i]) a.textContent = labels[i];
+				});
+				document.querySelectorAll('.site-header a, .site-footer a').forEach(function (a) {
+					var href = a.getAttribute('href') || '';
+					if (href.charAt(0) === '/' && href !== '/llms.txt') a.setAttribute('href', '/en' + href);
+				});
 			})();
 		</script>
 	</body>

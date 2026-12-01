@@ -53,6 +53,19 @@ const mermaidLight = {
 };
 
 // https://astro.build/config
+/** Code theme limited to the DESIGN.md palette: ink, muted comments, accent strings. */
+function codeTheme(type, ink, muted, accent) {
+	return {
+		name: `site-${type}`,
+		type,
+		colors: { 'editor.foreground': ink, 'editor.background': '#00000000' },
+		tokenColors: [
+			{ scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: muted } },
+			{ scope: ['string', 'string.quoted', 'constant.numeric'], settings: { foreground: accent } },
+		],
+	};
+}
+
 export default defineConfig({
 	site,
 	integrations: [
@@ -92,8 +105,8 @@ export default defineConfig({
 		}),
 		shikiConfig: {
 			themes: {
-				light: 'github-light',
-				dark: 'github-dark',
+				light: codeTheme('light', '#181818', '#6a6a6a', '#0b7a6f'),
+				dark: codeTheme('dark', '#f5f5f5', '#a0a0a0', '#3dbaad'),
 			},
 			defaultColor: false,
 			wrap: true,
