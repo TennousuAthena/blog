@@ -29,6 +29,22 @@ PUBLIC_CWD_SITE_ID=kiwi
 
 本地测评论：`npm run cwd:mock`，并将 `PUBLIC_CWD_API_BASE_URL` 设为 `http://127.0.0.1:8787`。
 
+### 划线评论
+
+文章正文里选中一段文字即可评论，已有讨论的文字带下划线，点击查看和回复；宽屏下评论者头像显示在正文右侧。
+
+后端沿用 CWD 现有接口，不改表结构：每篇文章每种语言使用独立评论串 `post/<slug>/inline/<lang>`，根评论正文以引用块开头并链接到所在段落：
+
+```md
+> [被划的原文](<文章地址>#b-<段落哈希>-<偏移>)
+
+评论内容
+```
+
+管理面板和通知里的引用因此可以点回文章，页面会滚动到那段文字并打开讨论。
+
+渲染时先按段落哈希和偏移定位，段落改动后退回到全文查找原文；找不到的讨论收在正文末尾的“原文已修改的划线”里。一次划线限一个段落内、最多 200 字，代码块、公式和图表不可划。实现见 `src/scripts/inline-comments.ts` 与 `src/lib/inline-anchor.ts`。
+
 ## Notion 内容同步
 
 本主题内置 Notion → MDX 单向同步：一个 Notion 数据库中的 **Published** 页面会被物化为 `src/content/blog/notion/` 下的本地 MDX 与图片，再随 Astro 静态构建发布。同步脚本只写受管根 `src/content/blog/notion/`，不会删除手写文章或 `src/assets/`。

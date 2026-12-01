@@ -1,0 +1,398 @@
+---
+import ChatRound from 'reicon/icons/ChatRound';
+import X from 'reicon/icons/X';
+import { CWD } from '../consts';
+import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+import Icon from './Icon.astro';
+
+interface Props {
+	lang: Lang;
+	postSlug: string;
+	postTitle: string;
+}
+
+const { lang, postSlug, postTitle } = Astro.props;
+const t = useTranslations(lang);
+const strings = {
+	add: t('inline.add'),
+	placeholder: t('inline.placeholder'),
+	name: t('inline.name'),
+	email: t('inline.email'),
+	adminKey: t('inline.adminKey'),
+	submit: t('inline.submit'),
+	reply: t('inline.reply'),
+	close: t('inline.close'),
+	count: t('inline.count'),
+	pending: t('inline.pending'),
+	error: t('inline.error'),
+	orphans: t('inline.orphans'),
+};
+---
+
+{
+	CWD.apiBaseUrl && (
+		<div
+			hidden
+			data-ic-config
+			data-api={CWD.apiBaseUrl}
+			data-site={CWD.siteId}
+			data-slug={`${postSlug}/inline/${lang}`}
+			data-title={postTitle}
+			data-lang={lang}
+			data-strings={JSON.stringify(strings)}
+		>
+			<template data-ic-icon="add">
+				<Icon icon={ChatRound} />
+			</template>
+			<template data-ic-icon="close">
+				<Icon icon={X} />
+			</template>
+		</div>
+	)
+}
+
+<script>
+	import '../scripts/inline-comments';
+</script>
+
+<style is:global>
+	.ic-scope {
+		position: relative;
+	}
+
+	:is(.ic-add, .ic-backdrop, .ic-panel, .ic-orphans)[hidden] {
+		display: none;
+	}
+
+	.ic-mark {
+		color: inherit;
+		background: none;
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 4px;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+		transition: background-color var(--duration) var(--ease-out);
+	}
+
+	.ic-mark:hover,
+	.ic-mark[data-active],
+	.ic-mark--draft {
+		background: color-mix(in srgb, var(--accent) 16%, transparent);
+	}
+
+	.ic-mark:focus-visible {
+		outline-offset: 2px;
+	}
+
+	.ic-rail {
+		display: none;
+	}
+
+	@media (min-width: 1024px) {
+		.ic-rail {
+			display: block;
+			position: absolute;
+			top: 0;
+			left: calc(100% + 24px);
+		}
+	}
+
+	.ic-rail__item {
+		position: absolute;
+		left: 0;
+		display: flex;
+		align-items: center;
+		height: 28px;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	.ic-avatar {
+		flex: none;
+		width: 24px;
+		height: 24px;
+		border-radius: 12px;
+		background: var(--surface);
+		object-fit: cover;
+	}
+
+	.ic-rail__item .ic-avatar + .ic-avatar {
+		margin-left: -8px;
+	}
+
+	.ic-rail__item .ic-avatar {
+		box-shadow: 0 0 0 2px var(--paper);
+	}
+
+	.ic-add {
+		position: absolute;
+		z-index: 30;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 0;
+		border-radius: 20px;
+		color: var(--paper);
+		background: var(--ink);
+		cursor: pointer;
+	}
+
+	.ic-backdrop {
+		display: none;
+	}
+
+	.ic-panel {
+		position: absolute;
+		z-index: 40;
+		width: 360px;
+		max-width: calc(100vw - 32px);
+		max-height: 480px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 24px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		background: var(--paper);
+		font-size: 14px;
+		line-height: 24px;
+	}
+
+	.ic-panel:focus {
+		outline: none;
+	}
+
+	.ic-panel__close {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 0;
+		color: var(--ink-muted);
+		background: none;
+		cursor: pointer;
+	}
+
+	.ic-thread {
+		margin-bottom: 24px;
+	}
+
+	.ic-panel .ic-quote {
+		margin: 0 32px 16px 0;
+		color: var(--ink-muted);
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
+	}
+
+	.ic-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ic-item {
+		display: grid;
+		grid-template-columns: 24px minmax(0, 1fr);
+		column-gap: 8px;
+	}
+
+	.ic-item + .ic-item {
+		margin-top: 16px;
+	}
+
+	.ic-item--reply {
+		margin-left: 32px;
+	}
+
+	.ic-item__head {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 8px;
+		color: var(--ink-muted);
+	}
+
+	.ic-item__name {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.ic-item__body {
+		grid-column: 2;
+		margin: 0;
+		white-space: pre-wrap;
+	}
+
+	.ic-item__reply {
+		margin-left: auto;
+		padding: 0;
+		border: 0;
+		color: var(--accent);
+		background: none;
+		font: inherit;
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity var(--duration) var(--ease-out);
+	}
+
+	.ic-item:hover .ic-item__reply,
+	.ic-item:focus-within .ic-item__reply {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.ic-item__reply {
+			opacity: 1;
+		}
+	}
+
+	.ic-form {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.ic-form :is(textarea, input) {
+		width: 100%;
+		padding: 8px 12px;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-sm);
+		color: var(--ink);
+		background: var(--paper);
+		font: inherit;
+	}
+
+	.ic-form :is(textarea, input)::placeholder {
+		color: var(--ink-muted);
+	}
+
+	.ic-form :is(textarea, input):focus-visible {
+		outline-offset: 0;
+	}
+
+	.ic-form textarea {
+		grid-column: 1 / -1;
+		min-height: 80px;
+		resize: vertical;
+	}
+
+	.ic-form__wide,
+	.ic-form__to,
+	.ic-form__msg {
+		grid-column: 1 / -1;
+	}
+
+	.ic-form__to {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		color: var(--ink-muted);
+	}
+
+	.ic-form__to button {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 0;
+		color: inherit;
+		background: none;
+		cursor: pointer;
+	}
+
+	.ic-form :is(textarea, input)[hidden] {
+		display: none;
+	}
+
+	.ic-form__user {
+		grid-column: 1;
+		justify-self: start;
+		align-self: center;
+		margin-top: 8px;
+		padding: 0;
+		border: 0;
+		color: var(--ink-muted);
+		background: none;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.ic-form__msg {
+		margin: 0;
+		color: var(--ink-muted);
+	}
+
+	.ic-form__msg:empty {
+		display: none;
+	}
+
+	.ic-form__submit {
+		grid-column: 2;
+		justify-self: end;
+		margin-top: 8px;
+		padding: 8px 24px;
+		border: 0;
+		border-radius: var(--radius-sm);
+		color: var(--paper);
+		background: var(--accent);
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.ic-form__submit:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
+	.ic-orphans {
+		margin-top: 48px;
+		padding: 0;
+		border: 0;
+		color: var(--ink-muted);
+		background: none;
+		font: inherit;
+		font-size: 14px;
+		line-height: 24px;
+		cursor: pointer;
+	}
+
+	@media (max-width: 639px) {
+		.ic-backdrop {
+			display: block;
+			position: fixed;
+			inset: 0;
+			z-index: 39;
+			background: rgb(0 0 0 / 0.4);
+		}
+
+		.ic-panel {
+			position: fixed;
+			inset: auto 0 0 0;
+			width: auto;
+			max-width: none;
+			max-height: 72vh;
+			padding-bottom: calc(24px + env(safe-area-inset-bottom));
+			border: 0;
+			border-radius: 24px 24px 0 0;
+		}
+
+		/* 16px keeps iOS from zooming the page when a field is focused */
+		.ic-form :is(textarea, input) {
+			font-size: 16px;
+		}
+	}
+</style>

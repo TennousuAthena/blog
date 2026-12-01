@@ -64,11 +64,13 @@ function seedDemo() {
 		{
 			id: nextId++,
 			author: '墨间测试',
+			name: '墨间测试',
 			email: 'tester@example.com',
 			url: 'https://mojian.dev',
 			contentText: '本地 mock 评论：主题与日夜间切换看起来很齐。',
 			contentHtml: '本地 mock 评论：主题与日夜间切换看起来很齐。',
 			pubDate: new Date().toISOString(),
+				created: Date.now(),
 			postSlug: 'post/using-mdx',
 			avatar: 'https://www.gravatar.com/avatar/?d=mp&s=80',
 			priority: 0,
@@ -77,11 +79,13 @@ function seedDemo() {
 				{
 					id: nextId++,
 					author: '访客',
+					name: '访客',
 					email: 'guest@example.com',
 					url: null,
 					contentText: '收到，准备接上正式 Worker API。',
 					contentHtml: '收到，准备接上正式 Worker API。',
 					pubDate: new Date().toISOString(),
+				created: Date.now(),
 					postSlug: 'post/using-mdx',
 					avatar: 'https://www.gravatar.com/avatar/?d=identicon&s=80',
 					parentId: 1,
@@ -169,6 +173,7 @@ const server = http.createServer(async (req, res) => {
 			const comment = {
 				id: nextId++,
 				author: String(body.name).slice(0, 50),
+				name: String(body.name).slice(0, 50),
 				email: body.email,
 				url: body.url || null,
 				contentText: String(body.content),
@@ -178,6 +183,7 @@ const server = http.createServer(async (req, res) => {
 					.replace(/>/g, '&gt;')
 					.replace(/\n/g, '<br />'),
 				pubDate: new Date().toISOString(),
+				created: Date.now(),
 				postSlug,
 				avatar: 'https://www.gravatar.com/avatar/?d=mp&s=80',
 				priority: 0,
