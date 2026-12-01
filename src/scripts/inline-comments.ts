@@ -536,11 +536,9 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 			form.append(key);
 		}
 
-		if (siteKey) {
-			const holder = el('div', 'ic-form__challenge');
-			form.append(holder);
-			queueMicrotask(() => mountChallenge(holder));
-		}
+		const holder = el('div', 'ic-form__challenge');
+		form.append(holder);
+		if (siteKey) queueMicrotask(() => mountChallenge(holder));
 
 		const message = el('p', 'ic-form__msg');
 		message.setAttribute('role', 'status');
@@ -834,7 +832,11 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		.then((res) => (res.ok ? res.json() : {}))
 		.then((json) => {
 			siteKey = typeof json.turnstileSiteKey === 'string' ? json.turnstileSiteKey : '';
-			if (siteKey) loadTurnstile().catch(() => {});
+			if (!siteKey) return;
+			// A form opened before the config arrived has no challenge yet.
+			const holder = panel.querySelector<HTMLElement>('.ic-form__challenge');
+			if (holder) mountChallenge(holder);
+			else loadTurnstile().catch(() => {});
 		})
 		.catch(() => {});
 
