@@ -717,6 +717,7 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		if (!id) return;
 		const thread = threads.find((item) => item.ids.includes(id));
 		if (!thread) {
+			closePanel(false);
 			// Not public (pending review or deleted): still bring the passage's block into view.
 			const block = id.slice(0, id.lastIndexOf('-'));
 			allBlocks()
@@ -729,6 +730,7 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		openPanel([thread], anchorEl, anchorEl);
 	}
 
+	window.addEventListener('hashchange', openFromHash);
 	load()
 		.then(openFromHash)
 		.catch((error) => console.warn('[inline-comments]', error));
