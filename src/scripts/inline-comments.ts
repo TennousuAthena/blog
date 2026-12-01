@@ -200,7 +200,9 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		const located = Array.from(byKey.values()).filter((thread) => thread.loc);
 		threads = [...located, ...orphans];
 		for (const thread of threads) thread.roots.sort((a, b) => a.comment.created - b.comment.created);
-		for (const thread of located) {
+		// Longest first, so a highlight inside another one ends up as the inner mark.
+		const length = (thread: Thread) => thread.loc!.end - thread.loc!.start;
+		for (const thread of [...located].sort((a, b) => length(b) - length(a))) {
 			wrap(blocks[thread.loc!.index].el, thread.loc!.start, thread.loc!.end, thread, 'ic-mark');
 		}
 		if (draft?.loc) {
@@ -645,9 +647,14 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		panel.querySelector('textarea')?.focus({ preventScroll: true });
 	});
 
+	/** Opens every discussion whose highlight covers this mark, innermost first. */
 	function openFromMark(mark: HTMLElement) {
-		const thread = threads.find((item) => item.key === mark.dataset.ic);
-		if (thread) openPanel([thread], mark, markFor(thread.key));
+		const list: Thread[] = [];
+		for (let m: HTMLElement | null = mark; m; m = m.parentElement?.closest<HTMLElement>('mark.ic-mark') ?? null) {
+			const thread = threads.find((item) => item.key === m!.dataset.ic);
+			if (thread && !list.includes(thread)) list.push(thread);
+		}
+		if (list.length) openPanel(list, mark, markFor(list[0].key));
 	}
 
 	prose.addEventListener('click', (event) => {
