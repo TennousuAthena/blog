@@ -659,7 +659,17 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 
 	prose.addEventListener('click', (event) => {
 		const mark = (event.target as Element).closest<HTMLElement>('mark.ic-mark:not(.ic-mark--draft)');
-		if (!mark || !getSelection()?.isCollapsed || (event.target as Element).closest('a')) return;
+		if (!mark || !getSelection()?.isCollapsed) return;
+		if (mark.closest('a')) {
+			// A linked part still follows the link, unless the whole highlight is link text
+			// and a plain click is the only way to reach the discussion.
+			const parts = Array.from(prose.querySelectorAll<HTMLElement>('mark.ic-mark')).filter(
+				(part) => part.dataset.ic === mark.dataset.ic,
+			);
+			const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+			if (modified || parts.some((part) => !part.closest('a'))) return;
+			event.preventDefault();
+		}
 		openFromMark(mark);
 	});
 	prose.addEventListener('keydown', (event) => {
