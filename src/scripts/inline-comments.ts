@@ -294,6 +294,8 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		replyTo = null;
 		needsAdminKey = false;
 		editingUser = false;
+		// Drop the previous discussion's form so its unsent text is not carried over.
+		panel.replaceChildren();
 		renderPanel();
 		backdrop.hidden = false;
 		panel.hidden = false;
