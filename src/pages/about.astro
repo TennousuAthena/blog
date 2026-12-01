@@ -8,22 +8,13 @@ const t = useTranslations(lang);
 ---
 
 <BaseLayout title={t('about.title')} description={SITE.zh.description} lang={lang}>
-	<section class="about container--narrow">
-		<header class="about__header">
-			<p class="about__eyebrow anim-rise">{t('about.eyebrow')}</p>
-			<h1 class="anim-rise" style="animation-delay: 60ms">{t('about.title')}</h1>
-			<p class="about__lede anim-rise" style="animation-delay: 120ms">{t('about.lede')}</p>
-			<span class="about__rule anim-fade" aria-hidden="true"></span>
-		</header>
-
-		<div class="prose about__body anim-rise" style="animation-delay: 180ms">
+	<section class="page container">
+		<h1 class="page__title">{t('about.title')}</h1>
+		<div class="prose">
 			<p>
 				「奇异果网络日志」是我的个人博客，域名
 				<a href={SITE_URL}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
 				。我会将探索路上遇见的想法、问题与结论随手记下来，再在回望时慢慢沉淀。
-			</p>
-			<p>
-				
 			</p>
 			<h2>关于写作</h2>
 			<p>
@@ -39,35 +30,3 @@ const t = useTranslations(lang);
 		</div>
 	</section>
 </BaseLayout>
-
-<style>
-	.about {
-		padding-top: var(--space-xl);
-		margin-inline: auto;
-	}
-
-	.about__eyebrow {
-		margin: 0 0 0.65rem;
-		font-family: var(--font-code);
-		font-size: 0.78rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--accent-ink);
-	}
-
-	.about__lede {
-		margin: 0;
-		color: var(--ink-muted);
-		font-size: 1.08rem;
-	}
-
-	.about__rule {
-		display: block;
-		width: 3.5rem;
-		height: 2px;
-		margin: 1.5rem 0 2rem;
-		background: var(--accent);
-		transform-origin: left;
-		animation: draw-line var(--duration) var(--ease-out) 260ms both;
-	}
-</style>

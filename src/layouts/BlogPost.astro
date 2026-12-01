@@ -27,35 +27,31 @@ const markdownUrl = postMarkdownPath(post, lang);
 	lang={lang}
 	markdownUrl={markdownUrl}
 >
-	<article class="article">
-		<header class="article__header container--narrow">
-			<div class="article__meta anim-rise">
+	<article class="article page container">
+		<header class="article__header">
+			<h1>{title}</h1>
+			<div class="article__meta">
 				<FormattedDate date={pubDate} lang={lang} />
 				{
 					updatedDate && (
-						<span class="article__updated">
+						<span>
 							{t('updated')} <FormattedDate date={updatedDate} lang={lang} />
 						</span>
 					)
 				}
-			</div>
-			<h1 class="article__title anim-rise" style="animation-delay: 60ms">{title}</h1>
-			<p class="article__desc anim-rise" style="animation-delay: 120ms">{description}</p>
-			<div class="article__tags anim-rise" style="animation-delay: 180ms">
 				<TagList tags={tags} lang={lang} />
 			</div>
-			<span class="article__rule anim-fade" aria-hidden="true"></span>
 		</header>
 
 		{
 			heroImage && (
-				<figure class="article__hero container anim-fade" style="animation-delay: 160ms">
-					<Image width={1400} height={700} src={heroImage} alt="" />
+				<figure class="article__hero">
+					<Image width={1440} height={720} src={heroImage} alt="" />
 				</figure>
 			)
 		}
 
-		<div class="prose article__body anim-rise" style="animation-delay: 220ms">
+		<div class="prose">
 			<slot />
 		</div>
 
@@ -64,63 +60,32 @@ const markdownUrl = postMarkdownPath(post, lang);
 </BaseLayout>
 
 <style>
-	.article {
-		padding-top: var(--space-xl);
+	.article__header {
+		margin-bottom: 48px;
 	}
 
-	.article__header {
-		margin-inline: auto;
-		margin-bottom: var(--space-lg);
+	.article__header h1 {
+		margin-bottom: 8px;
 	}
 
 	.article__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem 1.25rem;
-		margin-bottom: 1rem;
-		font-size: 0.9rem;
-		color: var(--ink-faint);
+		gap: 0 16px;
+		color: var(--ink-muted);
+		font-size: 14px;
+		line-height: 24px;
 		font-variant-numeric: tabular-nums;
 	}
 
-	.article__updated {
-		color: var(--ink-muted);
-	}
-
-	.article__title {
-		margin-bottom: 0.65rem;
-	}
-
-	.article__desc {
-		margin: 0 0 1rem;
-		color: var(--ink-muted);
-		font-size: 1.08rem;
-		line-height: 1.75;
-	}
-
-	.article__rule {
-		display: block;
-		width: 3.5rem;
-		height: 2px;
-		margin-top: 1.5rem;
-		background: var(--accent);
-		transform-origin: left;
-		animation: draw-line var(--duration) var(--ease-out) 280ms both;
-	}
-
 	.article__hero {
-		margin: 0 auto var(--space-xl);
+		margin: 0 0 48px;
 	}
 
 	.article__hero img {
 		width: 100%;
-		max-height: 28rem;
+		aspect-ratio: 2 / 1;
 		object-fit: cover;
-		border-radius: 4px;
-		border: 1px solid var(--line);
-	}
-
-	.article__body {
-		padding-bottom: var(--space-md);
+		border-radius: var(--radius-lg);
 	}
 </style>
