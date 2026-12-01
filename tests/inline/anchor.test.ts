@@ -36,3 +36,10 @@ test('anchor: locate returns null when the text is gone', () => {
 	assert.equal(locate([block('nothing left')], { block: 'gone', offset: 0, exact: 'keep me' }), null);
 	assert.equal(locate([block('x')], { block: hashText('x'), offset: 0, exact: '' }), null);
 });
+
+test('anchor: the quote link can carry the post URL', () => {
+	const anchor = { block: 'abc123', offset: 7, exact: 'quoted' };
+	const content = encodeContent(anchor, 'hi', 'https://blog.kiwi.moe/blog/a (b)/#old');
+	assert.equal(content.split('\n')[0], '> [quoted](https://blog.kiwi.moe/blog/a%20%28b%29/#b-abc123-7)');
+	assert.deepEqual(decodeContent(content), { anchor, body: 'hi' });
+});

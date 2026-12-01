@@ -3,12 +3,12 @@
  * changes: every root comment starts with a Markdown quote that links to the
  * block it was made on,
  *
- *   > [quoted text](#b-<blockHash>-<offset>)
+ *   > [quoted text](<post url>#b-<blockHash>-<offset>)
  *
  *   comment body
  *
- * so the admin panel and notifications show the quote, and the client can find
- * the passage again after the article is edited.
+ * so the admin panel and notifications show the quote and link to the passage,
+ * and the client can find it again after the article is edited.
  */
 
 export const MAX_QUOTE_LENGTH = 200;
@@ -49,12 +49,13 @@ export function hashText(text: string): string {
 
 const MD_SPECIAL = /[\\[\]*_`<>&~]/g;
 
-export function encodeContent(anchor: Anchor, body: string): string {
+export function encodeContent(anchor: Anchor, body: string, pageUrl = ''): string {
 	const quote = anchor.exact.replace(MD_SPECIAL, '\\$&');
-	return `> [${quote}](#b-${anchor.block}-${anchor.offset})\n\n${body.trim()}`;
+	const page = encodeURI(pageUrl.split('#')[0]).replace(/[()]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
+	return `> [${quote}](${page}#b-${anchor.block}-${anchor.offset})\n\n${body.trim()}`;
 }
 
-const HEAD = /^> \[((?:\\.|[^\\\]\n])*)\]\(#b-([a-z0-9]+)-(\d+)\)[ \t]*(?:\r?\n|$)/;
+const HEAD = /^> \[((?:\\.|[^\\\]\n])*)\]\([^\s()#]*#b-([a-z0-9]+)-(\d+)\)[ \t]*(?:\r?\n|$)/;
 
 export function decodeContent(content: string): { anchor: Anchor | null; body: string } {
 	const match = HEAD.exec(content);

@@ -25,6 +25,8 @@ interface Root {
 
 interface Thread {
 	key: string;
+	/** `<block>-<offset>` of every comment merged into this thread; matches the quote link fragment. */
+	ids: string[];
 	exact: string;
 	anchor: Anchor | null;
 	loc: Located | null;
@@ -191,8 +193,10 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 				? `${thread.loc.index}:${thread.loc.start}:${thread.loc.end}`
 				: `gone:${thread.anchor ? `${thread.anchor.block}:${thread.anchor.offset}:${thread.anchor.exact}` : thread.roots[0].comment.id}`;
 			const same = byKey.get(thread.key);
-			if (same) same.roots.push(...thread.roots);
-			else {
+			if (same) {
+				same.roots.push(...thread.roots);
+				same.ids.push(...thread.ids);
+			} else {
 				byKey.set(thread.key, thread);
 				if (!thread.loc) orphans.push(thread);
 			}
@@ -275,7 +279,8 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		}
 		threads = roots.map((comment) => {
 			const { anchor, body } = decodeContent(comment.contentText ?? '');
-			return { key: '', exact: anchor?.exact ?? '', anchor, loc: null, roots: [{ comment, body }] };
+			const ids = anchor ? [`${anchor.block}-${anchor.offset}`] : [];
+			return { key: '', ids, exact: anchor?.exact ?? '', anchor, loc: null, roots: [{ comment, body }] };
 		});
 		render();
 	}
@@ -487,7 +492,7 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 				name,
 				email,
 				url: user.url || undefined,
-				content: replyTo || !anchor ? body : encodeContent(anchor, body),
+				content: replyTo || !anchor ? body : encodeContent(anchor, body, location.origin + location.pathname),
 			};
 			if (replyTo) payload.parent_id = replyTo.id;
 			const adminToken = String(data.get('adminToken') ?? '');
@@ -585,6 +590,7 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 			rect: rects[rects.length - 1] ?? range.getBoundingClientRect(),
 			thread: {
 				key: `${index}:${start}:${end}`,
+				ids: [],
 				exact,
 				anchor: { block: block.id, offset: start, exact },
 				loc: { index, start, end },
@@ -695,5 +701,17 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		});
 	}).observe(scope);
 
-	load().catch((error) => console.warn('[inline-comments]', error));
+	/** Quote links in the admin panel and notifications end in `#b-<block>-<offset>`. */
+	function openFromHash() {
+		const id = /^#b-([a-z0-9]+-\d+)$/.exec(location.hash)?.[1];
+		const thread = id && threads.find((item) => item.ids.includes(id));
+		if (!thread) return;
+		const anchorEl = thread.loc ? markFor(thread.key) : orphanButton;
+		anchorEl?.scrollIntoView({ block: 'center' });
+		openPanel([thread], anchorEl, anchorEl);
+	}
+
+	load()
+		.then(openFromHash)
+		.catch((error) => console.warn('[inline-comments]', error));
 }
