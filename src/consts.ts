@@ -1,5 +1,5 @@
-export const SITE_TITLE = '奇异果网络日志';
-export const SITE_TITLE_EN = "Kiwi's web log";
+export const SITE_TITLE = 'Kiwi Blog';
+export const SITE_TITLE_EN = 'Kiwi Blog';
 export const SITE_AUTHOR = '奇异果';
 export const SITE_URL = 'https://blog.kiwi.moe';
 
