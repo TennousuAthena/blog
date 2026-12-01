@@ -7,11 +7,6 @@ interface __BaseEnv_Env {
 	PUBLIC_CWD_SITE_ID: string;
 	NOTION_TOKEN: string;
 	NOTION_DATA_SOURCE_ID: string;
-	CNB_API_TOKEN: string;
-	CNB_REPO: string;
-	BOOTSTRAP_NONCE: string;
-	SETUP_UNTIL: string;
-	NOTION_WEBHOOK_VERIFICATION_SECRET: string;
 }
 declare namespace Cloudflare {
 	interface Env extends __BaseEnv_Env {}

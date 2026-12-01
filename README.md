@@ -1,4 +1,4 @@
-# 奇异果网络日志 · Kiwi's web log
+# Kiwi Blog
 
 个人博客 —— 随记、记录与沉淀。站点：[blog.kiwi.moe](https://blog.kiwi.moe)。
 

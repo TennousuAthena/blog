@@ -51,7 +51,7 @@ const creditHref = `https://www.tradingview.com/symbols/${symbolSlug}/?utm_sourc
 	<div class="tv-chart__frame" data-tv-frame></div>
 	<figcaption class="tv-chart__credit">
 		<a href={creditHref} target="_blank" rel="noopener nofollow">{symbol}</a>
-		<span> · TradingView</span>
+		<span>TradingView</span>
 	</figcaption>
 </figure>
 
@@ -75,8 +75,8 @@ const creditHref = `https://www.tradingview.com/symbols/${symbolSlug}/?utm_sourc
 			theme,
 			style: root.dataset.style ?? '1',
 			locale,
-			backgroundColor: theme === 'dark' ? 'rgba(18, 21, 26, 1)' : 'rgba(238, 241, 245, 1)',
-			gridColor: theme === 'dark' ? 'rgba(232, 236, 242, 0.08)' : 'rgba(26, 29, 36, 0.08)',
+			backgroundColor: theme === 'dark' ? 'rgba(18, 18, 18, 1)' : 'rgba(255, 255, 255, 1)',
+			gridColor: theme === 'dark' ? 'rgba(245, 245, 245, 0.08)' : 'rgba(24, 24, 24, 0.08)',
 			hide_top_toolbar: false,
 			hide_legend: false,
 			withdateranges: true,
@@ -132,26 +132,19 @@ const creditHref = `https://www.tradingview.com/symbols/${symbolSlug}/?utm_sourc
 
 <style>
 	.tv-chart {
-		display: block;
-		width: 100%;
-		margin: 1.75em 0 0.5em;
-		padding: 0;
-		border: 1px solid var(--line);
-		border-radius: 4px;
-		background: var(--surface);
-		overflow: hidden;
+		margin: 32px 0;
 	}
 
 	.tv-chart__frame {
 		position: relative;
-		width: 100%;
 		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		border-radius: var(--radius-md);
 	}
 
 	.tv-chart__frame :global(iframe) {
 		position: absolute;
 		inset: 0;
-		display: block;
 		width: 100%;
 		height: 100%;
 		border: 0;
@@ -159,30 +152,11 @@ const creditHref = `https://www.tradingview.com/symbols/${symbolSlug}/?utm_sourc
 
 	.tv-chart__credit {
 		display: flex;
-		align-items: center;
 		justify-content: flex-end;
-		gap: 0.15rem;
-		height: 1.75rem;
-		padding: 0 0.75rem;
-		margin: 0;
-		font-size: 0.72rem;
-		letter-spacing: 0.04em;
-		color: var(--ink-faint);
-		background: var(--surface-elevated);
-		border-top: 1px solid var(--line);
-	}
-
-	.tv-chart__credit a {
-		color: var(--accent-ink);
-		text-decoration: none;
-	}
-
-	.tv-chart__credit a:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-
-	:global(.prose) .tv-chart {
-		max-width: none;
+		gap: 8px;
+		margin-top: 8px;
+		color: var(--ink-muted);
+		font-size: 14px;
+		line-height: 24px;
 	}
 </style>

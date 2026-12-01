@@ -12,55 +12,67 @@ import mermaid from 'astro-mermaid';
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 const site = (env.SITE || process.env.SITE || 'http://localhost:4321').replace(/\/$/, '');
 
-/** 墨间 light palette — jade / mist */
+/** Neutral light palette — see DESIGN.md */
 const mermaidLight = {
 	darkMode: false,
 	background: 'transparent',
-	fontFamily:
-		'"Source Sans 3", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif',
+	fontFamily: '"Geist Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif',
 	fontSize: '16px',
-	primaryColor: '#cfe8e4',
-	primaryTextColor: '#1a1d24',
-	primaryBorderColor: '#0b7a6f',
-	secondaryColor: '#e4e9f0',
-	secondaryTextColor: '#1a1d24',
-	secondaryBorderColor: '#7a8494',
-	tertiaryColor: '#eef1f5',
-	tertiaryTextColor: '#4a5160',
-	tertiaryBorderColor: '#a3adb9',
-	lineColor: '#4a5160',
-	textColor: '#1a1d24',
-	mainBkg: '#cfe8e4',
-	nodeBorder: '#0b7a6f',
-	clusterBkg: '#eef1f5',
-	clusterBorder: '#0b7a6f',
-	titleColor: '#1a1d24',
-	edgeLabelBackground: '#eef1f5',
-	actorBkg: '#cfe8e4',
-	actorBorder: '#0b7a6f',
-	actorTextColor: '#1a1d24',
-	actorLineColor: '#4a5160',
-	signalColor: '#1a1d24',
-	signalTextColor: '#1a1d24',
-	labelBoxBkgColor: '#eef1f5',
-	labelBoxBorderColor: '#0b7a6f',
-	labelTextColor: '#1a1d24',
-	loopTextColor: '#1a1d24',
-	noteBkgColor: '#e8edf3',
-	noteTextColor: '#1a1d24',
-	noteBorderColor: '#7a8494',
-	activationBkgColor: '#b8ddd8',
-	sequenceNumberColor: '#eef1f5',
+	primaryColor: '#f5f5f5',
+	primaryTextColor: '#181818',
+	primaryBorderColor: '#d0d0d0',
+	secondaryColor: '#ececec',
+	secondaryTextColor: '#181818',
+	secondaryBorderColor: '#d0d0d0',
+	tertiaryColor: '#ffffff',
+	tertiaryTextColor: '#6a6a6a',
+	tertiaryBorderColor: '#d0d0d0',
+	lineColor: '#6a6a6a',
+	textColor: '#181818',
+	mainBkg: '#f5f5f5',
+	nodeBorder: '#d0d0d0',
+	clusterBkg: '#ffffff',
+	clusterBorder: '#d0d0d0',
+	titleColor: '#181818',
+	edgeLabelBackground: '#ffffff',
+	actorBkg: '#f5f5f5',
+	actorBorder: '#d0d0d0',
+	actorTextColor: '#181818',
+	actorLineColor: '#6a6a6a',
+	signalColor: '#181818',
+	signalTextColor: '#181818',
+	labelBoxBkgColor: '#f5f5f5',
+	labelBoxBorderColor: '#d0d0d0',
+	labelTextColor: '#181818',
+	loopTextColor: '#181818',
+	noteBkgColor: '#ececec',
+	noteTextColor: '#181818',
+	noteBorderColor: '#d0d0d0',
+	activationBkgColor: '#ececec',
+	sequenceNumberColor: '#ffffff',
 };
 
 // https://astro.build/config
+/** Code theme limited to the DESIGN.md palette: ink, muted comments, accent strings. */
+function codeTheme(type, ink, muted, accent) {
+	return {
+		name: `site-${type}`,
+		type,
+		colors: { 'editor.foreground': ink, 'editor.background': '#00000000' },
+		tokenColors: [
+			{ scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: muted } },
+			{ scope: ['string', 'string.quoted', 'constant.numeric'], settings: { foreground: accent } },
+		],
+	};
+}
+
 export default defineConfig({
 	site,
 	integrations: [
 		// Mermaid must run before other markdown-processing integrations
 		mermaid({
 			theme: 'base',
-			// Site-owned theme bridge handles light/dark with 墨间 tokens
+			// Site-owned theme bridge handles light/dark with site tokens
 			autoTheme: false,
 			enableLog: false,
 			mermaidConfig: {
@@ -93,8 +105,8 @@ export default defineConfig({
 		}),
 		shikiConfig: {
 			themes: {
-				light: 'everforest-light',
-				dark: 'everforest-dark',
+				light: codeTheme('light', '#181818', '#6a6a6a', '#0b7a6f'),
+				dark: codeTheme('dark', '#f5f5f5', '#a0a0a0', '#3dbaad'),
 			},
 			defaultColor: false,
 			wrap: true,

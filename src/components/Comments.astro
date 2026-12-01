@@ -18,12 +18,9 @@ const widgetLang = cwdLang(lang);
 ---
 
 <section class="comments" aria-labelledby="comments-heading">
-	<div class="comments__head container--narrow">
-		<h2 id="comments-heading">{t('comments.title')}</h2>
-		<span class="comments__rule" aria-hidden="true"></span>
-	</div>
+	<h2 id="comments-heading">{t('comments.title')}</h2>
 
-	<div class="comments__body container--narrow">
+	<div class="comments__body">
 		{
 			configured ? (
 				<div
@@ -40,7 +37,7 @@ const widgetLang = cwdLang(lang);
 				<div class="comments__setup">
 					<p>{t('comments.setup')}</p>
 					<a href="https://cwd.js.org/guide/frontend-config.html" target="_blank" rel="noopener noreferrer">
-						{t('comments.docs')} →
+						{t('comments.docs')}
 					</a>
 				</div>
 			)
@@ -95,53 +92,24 @@ const widgetLang = cwdLang(lang);
 
 <style>
 	.comments {
-		padding: var(--space-xl) 0 var(--space-2xl);
-		border-top: 1px solid var(--line);
-		margin-top: var(--space-lg);
+		margin-top: 96px;
 	}
 
-	.comments__head {
-		margin-inline: auto;
-		margin-bottom: 1.25rem;
-	}
-
-	.comments__head h2 {
-		margin: 0 0 0.85rem;
-		font-size: 1.35rem;
-		letter-spacing: 0.08em;
-	}
-
-	.comments__rule {
-		display: block;
-		width: 3.5rem;
-		height: 2px;
-		background: var(--accent);
-	}
-
-	.comments__body {
-		margin-inline: auto;
+	.comments h2 {
+		margin-bottom: 24px;
 	}
 
 	.comments__setup {
-		padding: 1.35rem 1.25rem;
-		border: 1px dashed var(--line-strong);
-		background: var(--surface);
 		color: var(--ink-muted);
-		font-size: 0.98rem;
-		line-height: 1.7;
+		font-size: 14px;
+		line-height: 24px;
 	}
 
 	.comments__setup p {
-		margin: 0 0 0.75rem;
-	}
-
-	.comments__setup a {
-		text-decoration: none;
-		color: var(--accent-ink);
-		letter-spacing: 0.02em;
+		margin-bottom: 8px;
 	}
 
 	#cwd-comments {
-		min-height: 8rem;
+		min-height: 128px;
 	}
 </style>

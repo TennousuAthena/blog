@@ -1,79 +1,39 @@
-/* 奇异果网络日志 Kiwi's web log — design tokens & base */
+/* Design tokens & base — see DESIGN.md */
 
 :root,
 [data-theme='light'] {
 	color-scheme: light;
 
-	/* Atmosphere — cool mist, not cream/terracotta */
-	--paper: #eef1f5;
-	--paper-deep: #e4e9f0;
-	--ink: #1a1d24;
-	--ink-muted: #4a5160;
-	--ink-faint: #7a8494;
-	--line: color-mix(in srgb, var(--ink) 10%, transparent);
-	--line-strong: color-mix(in srgb, var(--ink) 18%, transparent);
-
-	/* Accent — jade teal (clear, non-purple) */
+	--paper: #ffffff;
+	--surface: #f5f5f5;
+	--ink: #181818;
+	--ink-muted: #6a6a6a;
+	--line: #e8e8e8;
 	--accent: #0b7a6f;
-	--accent-soft: color-mix(in srgb, var(--accent) 12%, var(--paper));
-	--accent-ink: #065a52;
 
-	/* Warm mark — sparingly for highlights */
-	--mark: #c45c3a;
-
-	/* Surfaces */
-	--surface: color-mix(in srgb, white 72%, var(--paper));
-	--surface-elevated: color-mix(in srgb, white 88%, var(--paper));
-	--noise-opacity: 0.35;
-	--noise-blend: multiply;
-	--theme-color: #eef1f5;
-
-	/* Type stacks — Latin + CJK paired */
-	--font-display: 'Instrument Serif', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
-		serif;
-	--font-sans: 'Source Sans 3', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC',
-		'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-	--font-code: 'JetBrains Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', ui-monospace,
+	--font-sans: 'Geist Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+		'Microsoft YaHei', system-ui, sans-serif;
+	--font-code: 'Geist Mono Variable', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', ui-monospace,
 		monospace;
 
-	--space-xs: 0.35rem;
-	--space-sm: 0.65rem;
-	--space-md: 1.15rem;
-	--space-lg: 2rem;
-	--space-xl: 3.5rem;
-	--space-2xl: 5.5rem;
-
-	--measure: 42rem;
-	--measure-wide: 68rem;
-	--radius: 2px;
+	--measure: 720px;
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
 
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-	--duration: 420ms;
+	--duration: 200ms;
 }
 
-/* Night — ink studio, same jade accent family, no purple glow */
 [data-theme='dark'] {
 	color-scheme: dark;
 
-	--paper: #12151a;
-	--paper-deep: #0e1116;
-	--ink: #e8ecf2;
-	--ink-muted: #a3adb9;
-	--ink-faint: #7a8494;
-	--line: color-mix(in srgb, var(--ink) 12%, transparent);
-	--line-strong: color-mix(in srgb, var(--ink) 20%, transparent);
-
+	--paper: #121212;
+	--surface: #1e1e1e;
+	--ink: #f5f5f5;
+	--ink-muted: #a0a0a0;
+	--line: #2c2c2c;
 	--accent: #3dbaad;
-	--accent-soft: color-mix(in srgb, var(--accent) 14%, var(--paper));
-	--accent-ink: #7fd4cb;
-
-	--mark: #e08a6a;
-
-	--surface: color-mix(in srgb, #1a1f27 88%, var(--paper));
-	--surface-elevated: color-mix(in srgb, #222831 92%, var(--paper));
-	--noise-opacity: 0.18;
-	--noise-blend: soft-light;
-	--theme-color: #12151a;
 }
 
 *,
@@ -83,6 +43,8 @@
 }
 
 html {
+	/* Keep anchor targets clear of the 64px sticky header */
+	scroll-padding-top: 80px;
 	scroll-behavior: smooth;
 	text-size-adjust: 100%;
 	-webkit-font-smoothing: antialiased;
@@ -92,40 +54,17 @@ html {
 body {
 	margin: 0;
 	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
 	color: var(--ink);
+	background: var(--paper);
 	font-family: var(--font-sans);
-	font-size: clamp(1.05rem, 0.98rem + 0.28vw, 1.125rem);
+	font-size: 16px;
 	font-weight: 400;
-	line-height: 1.85;
-	letter-spacing: 0.01em;
-	/* CJK-friendly wrapping */
+	line-height: 28px;
 	word-break: break-word;
 	overflow-wrap: anywhere;
 	text-wrap: pretty;
-	background-color: var(--paper);
-	background-image:
-		radial-gradient(ellipse 90% 55% at 12% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
-		radial-gradient(ellipse 70% 45% at 92% 8%, color-mix(in srgb, #5b7c99 14%, transparent), transparent 50%),
-		radial-gradient(ellipse 60% 40% at 50% 100%, color-mix(in srgb, var(--mark) 8%, transparent), transparent 55%),
-		linear-gradient(180deg, var(--paper) 0%, var(--paper-deep) 100%);
-	background-attachment: fixed;
-}
-
-body::before {
-	content: '';
-	position: fixed;
-	inset: 0;
-	pointer-events: none;
-	z-index: 0;
-	opacity: var(--noise-opacity);
-	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-	background-size: 180px;
-	mix-blend-mode: var(--noise-blend);
-}
-
-body > * {
-	position: relative;
-	z-index: 1;
 }
 
 img,
@@ -138,14 +77,15 @@ svg {
 }
 
 a {
-	color: var(--accent-ink);
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.22em;
+	color: var(--accent);
+	text-decoration: none;
 	transition: color var(--duration) var(--ease-out);
 }
 
-a:hover {
-	color: var(--accent);
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+	border-radius: var(--radius-sm);
 }
 
 h1,
@@ -154,29 +94,27 @@ h3,
 h4,
 h5,
 h6 {
-	font-family: var(--font-display);
-	font-weight: 500;
-	line-height: 1.35;
-	letter-spacing: 0.02em;
+	margin: 0 0 16px;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 28px;
 	color: var(--ink);
 	text-wrap: balance;
-	margin: 0 0 0.55em;
 }
 
 h1 {
-	font-size: clamp(2.4rem, 1.6rem + 3.2vw, 4rem);
+	font-weight: 700;
 }
 
-h2 {
-	font-size: clamp(1.65rem, 1.35rem + 1.2vw, 2.15rem);
-}
-
-h3 {
-	font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.45rem);
+h3,
+h4,
+h5,
+h6 {
+	font-size: 16px;
 }
 
 p {
-	margin: 0 0 1.15em;
+	margin: 0 0 24px;
 }
 
 p:last-child {
@@ -185,83 +123,77 @@ p:last-child {
 
 ul,
 ol {
-	margin: 0 0 1.15em;
-	padding-left: 1.35em;
+	margin: 0 0 24px;
+	padding-left: 24px;
 }
 
-/* Only stack list items in prose/content lists — not flex tag rows */
-:where(ul, ol):not(.tag-list):not(.tag-cloud) > li + li {
-	margin-top: 0.35em;
+.prose li + li {
+	margin-top: 8px;
 }
 
 code,
 kbd,
 samp {
 	font-family: var(--font-code);
-	font-size: 0.9em;
+	font-size: 14px;
 	font-feature-settings: 'liga' 0;
 }
 
 :not(pre) > code {
-	padding: 0.12em 0.38em;
-	border-radius: var(--radius);
-	background: var(--accent-soft);
-	color: var(--accent-ink);
-	letter-spacing: 0;
+	padding: 4px 8px;
+	border-radius: var(--radius-sm);
+	background: var(--surface);
 }
 
 pre {
-	margin: 0 0 1.4em;
-	padding: 1.15em 1.25em;
+	margin: 0 0 24px;
+	padding: 24px;
 	overflow-x: auto;
-	border-radius: 6px;
-	border: 1px solid var(--line);
-	background: var(--surface-elevated);
-	font-size: 0.9em;
-	line-height: 1.65;
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	font-size: 14px;
+	line-height: 24px;
 }
 
 pre code {
-	font-size: inherit;
-	background: none;
 	padding: 0;
-	color: inherit;
+	background: none;
 }
 
 blockquote {
-	margin: 0 0 1.4em;
-	padding: 0.35em 0 0.35em 1.15em;
-	border-left: 2px solid var(--accent);
+	margin: 0 0 24px;
+	padding: 0 0 0 24px;
 	color: var(--ink-muted);
-	font-family: var(--font-display);
-	font-size: 1.12em;
-	line-height: 1.7;
 }
 
 hr {
-	border: none;
 	height: 1px;
-	margin: 2.5em 0;
-	background: var(--line-strong);
+	margin: 48px 0;
+	border: none;
+	background: var(--line);
 }
 
 table {
 	width: 100%;
+	margin: 0 0 24px;
 	border-collapse: collapse;
-	margin: 0 0 1.4em;
-	font-size: 0.95em;
+	font-size: 14px;
+	line-height: 24px;
 }
 
 th,
 td {
-	padding: 0.65em 0.75em;
-	border-bottom: 1px solid var(--line);
+	padding: 12px 16px 12px 0;
 	text-align: left;
+	vertical-align: top;
 }
 
 th {
 	font-weight: 600;
-	color: var(--ink);
+}
+
+td {
+	color: var(--ink-muted);
 }
 
 .sr-only {
@@ -277,143 +209,118 @@ th {
 }
 
 .container {
-	width: min(100% - 2.5rem, var(--measure-wide));
+	width: min(100% - 48px, var(--measure));
 	margin-inline: auto;
 }
 
-.container--narrow {
-	width: min(100% - 2.5rem, var(--measure));
+/* Reicon: 18px glyph, 1.5px line, inside a 24px transparent frame */
+.icon {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 24px;
+	height: 24px;
 }
 
-/* Chinese reading rhythm in prose */
-.prose {
-	max-width: var(--measure);
-	margin-inline: auto;
+.icon svg {
+	width: 18px;
+	height: 18px;
+	stroke: currentColor;
+	/* Reicon outlines are 1.5 units wide on a 24 grid; +0.5 gives 2 units = 1.5px at 18px */
+	stroke-width: 0.5;
+	stroke-linejoin: round;
+}
+
+.page {
+	padding-top: 48px;
+}
+
+.page__title {
+	margin-bottom: 48px;
+}
+
+.post-list {
+	display: grid;
+	gap: 48px;
+}
+
+.more-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-top: 48px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 24px;
+}
+
+.more-link .icon {
+	transition: transform var(--duration) var(--ease-out);
+}
+
+.more-link:hover .icon {
+	transform: translateX(4px);
 }
 
 .prose :is(h2, h3, h4) {
-	margin-top: 1.75em;
-}
-
-.prose p {
-	text-align: justify;
-	text-justify: inter-ideograph;
+	margin-top: 48px;
 }
 
 .prose img {
-	margin: 1.5em auto;
-	border-radius: 4px;
+	margin: 32px auto;
+	border-radius: var(--radius-md);
 }
 
 .prose a {
-	text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
 }
 
-.prose a:hover {
-	text-decoration-color: var(--accent);
+.prose strong {
+	font-weight: 600;
 }
 
-/* KaTeX — align with theme tokens */
 .prose .katex {
-	font-size: 1.05em;
+	font-size: 16px;
 	color: var(--ink);
 }
 
 .prose .katex-display {
-	margin: 1.35em 0;
+	margin: 24px 0;
+	padding: 4px 0;
 	overflow-x: auto;
 	overflow-y: hidden;
-	padding: 0.35em 0;
 }
 
-.prose .katex-display > .katex {
-	text-align: center;
-}
-
-.prose .katex-error {
-	color: var(--mark);
-}
-
-/* Mermaid — surface aligned with 墨间 tokens */
-.prose pre.mermaid,
 pre.mermaid {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	margin: 1.5em 0;
-	padding: 1.15rem 1rem;
-	overflow-x: auto;
-	border: 1px solid var(--line);
-	border-radius: 4px;
-	background: var(--surface);
-	box-shadow: none;
+	margin: 32px 0;
+	padding: 24px;
+	background: none;
 	font-family: var(--font-sans);
 }
 
-.prose pre.mermaid[data-processed],
-pre.mermaid[data-processed] {
-	background: var(--surface-elevated);
-}
-
-.prose pre.mermaid svg,
 pre.mermaid svg {
 	max-width: 100%;
 	height: auto;
 }
 
 /* Shiki dual-theme code blocks */
+.astro-code {
+	background-color: var(--surface) !important;
+}
+
 .astro-code,
 .astro-code span {
 	color: var(--shiki-light) !important;
-	background-color: var(--shiki-light-bg) !important;
 }
 
 [data-theme='dark'] .astro-code,
 [data-theme='dark'] .astro-code span {
 	color: var(--shiki-dark) !important;
-	background-color: var(--shiki-dark-bg) !important;
-}
-
-.astro-code {
-	border: 1px solid var(--line) !important;
-}
-
-/* Shared motion helpers */
-@keyframes rise {
-	from {
-		opacity: 0;
-		transform: translateY(1.1rem);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@keyframes fade {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
-}
-
-@keyframes draw-line {
-	from {
-		transform: scaleX(0);
-	}
-	to {
-		transform: scaleX(1);
-	}
-}
-
-.anim-rise {
-	animation: rise var(--duration) var(--ease-out) both;
-}
-
-.anim-fade {
-	animation: fade calc(var(--duration) + 120ms) var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -424,23 +331,37 @@ pre.mermaid svg {
 	*,
 	*::before,
 	*::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 	}
 }
 
-@media (max-width: 720px) {
-	body {
-		line-height: 1.8;
-	}
+/* 平时完全不可见；仅 Tab 聚焦时浮出，供键盘用户跳过导航 */
+.skip-link {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	color: var(--paper);
+	background: var(--ink);
+	border-radius: var(--radius-sm);
+}
 
-	.container,
-	.container--narrow {
-		width: min(100% - 1.5rem, var(--measure-wide));
-	}
+.skip-link:focus {
+	position: fixed;
+	top: 16px;
+	left: 16px;
+	z-index: 1000;
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 8px 16px;
+	overflow: visible;
+	clip: auto;
+}
 
-	.prose p {
-		text-align: start;
-	}
+main {
+	padding-bottom: 96px;
 }
