@@ -73,34 +73,45 @@ npm run build:content      # sync:notion && astro build（CI/本地完整链路�
 
 ## 部署
 
-采用 **CNB 云原生构建**（[cnb.cool](https://cnb.cool)）+ `wrangler pages deploy` CLI，Astro 保持静态输出，不安装 Cloudflare adapter。
+代码托管在 GitHub，由 **Cloudflare Pages 的 Git 集成**构建和发布；Astro 保持静态输出，不安装 Cloudflare adapter。仓库里没有 CI 配置文件，构建设置都在 Cloudflare 后台。
 
-### CNB 构建流水线
+| 触发方式 | 结果 |
+|------|------|
+| push 到 `main` | 生产部署 |
+| push 到其它分支 / PR | 预览部署 |
+| Notion webhook → Pages Function → Deploy Hook | 生产部署（重新同步 Notion） |
+| Cloudflare 后台 **Retry deployment** | 手动重新部署 |
 
-配置文件 `.cnb.yml` 定义两条流水线（均在 `main` 分支触发）：
+### Cloudflare Pages 项目设置
 
-| 事件 | 触发方式 | 流程 |
-|------|----------|------|
-| `push` | push 到 main | install → build:admin → astro build → wrangler deploy |
-| `api_trigger_notion` | Notion webhook → Pages Function → CNB OpenAPI | install → sync:notion → build:admin → astro build → wrangler deploy |
-
-密钥通过 CNB 密钥仓库 `.cnb/secrets.yml` 导入（`imports`），包含 `CLOUDFLARE_API_TOKEN`、`NOTION_TOKEN` 等。模板见 `.cnb/secrets.yml.example`。
-
-### Cloudflare Pages 配置
-
-- **项目名**：`blog-kiwi-moe`
+- **生产分支**：`main`
+- **构建命令**：`npm run build:pages`（同步 Notion → 构建 admin → `astro build` → 校验 llms 产物 → 写入 `dist/build.info`）
+- **输出目录**：`dist`
+- **Node 版本**：由 `.node-version` 固定为 22
 - **Function compatibility date**：`2026-07-13`
-- **加密 secret**：`CNB_API_TOKEN`、`NOTION_WEBHOOK_VERIFICATION_SECRET`
-- **变量**：`NOTION_DATA_SOURCE_ID`、`SITE`（正式域名）
 
-仅 `/notion-webhook` 这一条路由运行 Pages Function（`functions/notion-webhook.ts`），用于验证 Notion webhook 签名后调用 CNB OpenAPI 触发构建；它不参与页面渲染。Function 类型契约由 `npm run generate:function-types` 生成并提交为 `functions/types.d.ts`。
+在 **Settings → Variables and Secrets** 配置（构建时和 Function 运行时都可读）：
 
-### 自动发布：Notion webhook → CNB 构建
+| 名称 | 类型 | 用途 |
+|------|------|------|
+| `SITE` | 变量 | 正式域名 `https://blog.kiwi.moe` |
+| `PUBLIC_CWD_API_BASE_URL` | 变量 | `https://blog.kiwi.moe/api/cwd` |
+| `PUBLIC_CWD_SITE_ID` | 变量 | CWD 站点 ID |
+| `NOTION_DATA_SOURCE_ID` | 变量 | 博客数据库 |
+| `NOTION_TOKEN` | 加密 | 构建时同步 Notion |
+| `NOTION_WEBHOOK_VERIFICATION_SECRET` | 加密 | webhook 验签 |
+| `CLOUDFLARE_DEPLOY_HOOK_URL` | 加密 | webhook 触发部署 |
 
-1. 在 CNB 创建[访问令牌](https://docs.cnb.cool/zh/guide/access-token.html)（需 `repo-cnb-trigger:rw` 权限），存为 Cloudflare Pages 加密变量 `CNB_API_TOKEN`。
-2. Notion webhook 发送到 `https://blog.kiwi.moe/notion-webhook`，Function 验签后调用 `POST https://api.cnb.cool/kiwimoe/blog/-/build/start`，触发 `api_trigger_notion` 事件。
+`wrangler.toml` 不含 `pages_build_output_dir`，Cloudflare Pages 不会读取它；它只用于 `npm run generate:function-types` 生成 `functions/types.d.ts`。
 
-Function 只接受四类事件并按 data source ID 过滤后触发 CNB 构建：
+仅 `/notion-webhook` 这一条路由运行 Pages Function（`functions/notion-webhook.ts`），它不参与页面渲染。
+
+### 自动发布：Notion webhook → Deploy Hook
+
+1. 在 Pages 项目 **Settings → Build → Add deploy hook** 创建一个指向 `main` 的 [Deploy Hook](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)，把 URL 存为加密变量 `CLOUDFLARE_DEPLOY_HOOK_URL`。这个 URL 无需额外鉴权即可触发部署，不要入库或写进日志。
+2. Notion webhook 发送到 `https://blog.kiwi.moe/notion-webhook`，Function 验签后向 Deploy Hook 发 `POST`。
+
+Function 只接受四类事件并按 data source ID 过滤：
 
 | 事件 | 含义 |
 |------|------|
@@ -111,19 +122,14 @@ Function 只接受四类事件并按 data source ID 过滤后触发 CNB 构建�
 
 每次事件都触发**同一全量幂等同步**（不增量合并），因此取消发布、归档、删除或移出 data source 都会在下一次构建中清除对应内容。
 
-### 一次性验证 bootstrap（精确流程）
+### 一次性验证 webhook
 
-1. 生成一次性高熵 nonce 与 10 分钟截止时间戳：
+1. 保持 `NOTION_WEBHOOK_VERIFICATION_SECRET` 为空并部署。
+2. 打开 Function 实时日志，在 Notion 用 `https://<正式域名>/notion-webhook` 创建 subscription。
+3. 在日志里找到 `VERIFICATION_TOKEN=...`，在 Notion 完成验证，并把它加密保存为 `NOTION_WEBHOOK_VERIFICATION_SECRET`，然后重新部署。不要删除或重建 subscription，新的 subscription 会产生新的 token。
 
-   ```bash
-   node -e "const c=require('crypto'); console.log('NONCE='+c.randomBytes(24).toString('hex')); console.log('SETUP_UNTIL='+Date.now()+600000)"
-   ```
+> 未配置验签密钥时普通事件返回 503；伪造签名返回 401 且不部署。Deploy Hook 返回 2xx → 202；网络错误/408/429/5xx → 502；其它 4xx → 204 且不部署；未配置或非 https 的 Hook URL → 503。
 
-2. 把 `BOOTSTRAP_NONCE=<nonce>` 与 `SETUP_UNTIL=<ms>` 作为**临时加密变量**部署（保持 `NOTION_WEBHOOK_VERIFICATION_SECRET` 为空）。
-3. 打开实时日志，在 Notion 用**最终永久 URL** 创建 subscription：`https://<正式域名>/notion-webhook?setup=<nonce>`，验证后保留该 URL（**不要删除/重建 subscription**，新 subscription 会产生新的 verification token）。
-4. 在实时日志中捕获 Notion 回传的 verification token，立即加密保存为 `NOTION_WEBHOOK_VERIFICATION_SECRET`，**删除** `BOOTSTRAP_NONCE` 与 `SETUP_UNTIL` 两个 bootstrap 变量，停止日志并重新部署。此后 handler 忽略仍存在的 `setup` query 并正常验签。
-
-> subscription URL 不入库；验证后不重建 subscription。错误的 `setup` nonce 或过期时间不会产生日志；伪造签名返回 401 且不部署。CNB API 返回 2xx → 202；网络/408/429/5xx → 502；其它 4xx → 204 且不部署。
 ## 写文章
 
 在 `src/content/blog/`（英文在 `en/`）新增 Markdown / MDX，填写 `lang` 与可选的 `translationKey`。

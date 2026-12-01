@@ -85,31 +85,13 @@ test('webhook: oversize declared content-length returns 413', async () => {
   assert.equal(r.status, 413);
 });
 
-test('webhook: setup with wrong nonce returns 404 and does not record', async () => {
-  const r = await call({
-    body: { type: 'verification', verification_token: 'tok' },
-    setup: 'wrong',
-    env: { BOOTSTRAP_NONCE: 'correct', SETUP_UNTIL: String(Date.now() + 60000) },
-  });
-  assert.equal(r.status, 404);
-});
-
-test('webhook: setup with expired SETUP_UNTIL returns 404', async () => {
-  const r = await call({
-    body: { type: 'verification', verification_token: 'tok' },
-    setup: 'correct',
-    env: { BOOTSTRAP_NONCE: 'correct', SETUP_UNTIL: String(Date.now() - 1000) },
-  });
-  assert.equal(r.status, 404);
-});
-
-test('webhook: valid setup records token and returns 204', async () => {
+test('webhook: verification request without secret returns 200', async () => {
   const r = await call({
     body: { type: 'verification', verification_token: 'captured-token' },
-    setup: 'correct',
-    env: { BOOTSTRAP_NONCE: 'correct', SETUP_UNTIL: String(Date.now() + 60000) },
+    env: {},
   });
-  assert.equal(r.status, 204);
+  assert.equal(r.status, 200);
+  assert.equal(r.hookCalls.length, 0);
 });
 
 test('webhook: setup rejected when verification secret already configured', async () => {

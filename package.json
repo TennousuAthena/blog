@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "build:content": "npm run sync:notion && npm run build:admin && astro build && node scripts/verify-llm-artifacts.mjs",
+    "build:pages": "npm run build:content && node scripts/write-build-info.mjs",
     "sync:notion": "tsx scripts/sync-notion.ts",
     "build:admin": "cd admin && npm install && npm run build && cp -R dist/. ../public/admin/",
     "generate:function-types": "wrangler types functions/types.d.ts --strict-vars false",
