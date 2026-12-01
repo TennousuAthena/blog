@@ -1,12 +1,14 @@
 ---
 import { SITE_AUTHOR, SOCIAL } from '../consts';
 import type { Lang } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
 
 interface Props {
 	lang: Lang;
 }
 
 const { lang } = Astro.props;
+const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
 
@@ -14,6 +16,7 @@ const year = new Date().getFullYear();
 	<div class="site-footer__inner container">
 		<span>© {year} {SITE_AUTHOR}</span>
 		<a href={lang === 'en' ? '/en/rss.xml' : SOCIAL.rss}>RSS</a>
+		<a href={lang === 'en' ? '/en/privacy/' : '/privacy/'}>{t('privacy.title')}</a>
 		<a href="/llms.txt">llms.txt</a>
 		<a href={SOCIAL.github} target="_blank" rel="noopener noreferrer">GitHub</a>
 	</div>

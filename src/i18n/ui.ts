@@ -24,6 +24,7 @@ export const ui = {
 		'blog.title': '文章',
 		'tags.title': '标签',
 		'about.title': '关于这里',
+		'privacy.title': '隐私说明',
 		'updated': '更新于',
 		'comments.title': '评论',
 		'comments.setup':
@@ -62,6 +63,7 @@ export const ui = {
 		'blog.title': 'Writing',
 		'tags.title': 'Tags',
 		'about.title': 'About this place',
+		'privacy.title': 'Privacy',
 		'updated': 'Updated',
 		'comments.title': 'Comments',
 		'comments.setup':

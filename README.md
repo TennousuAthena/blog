@@ -60,7 +60,7 @@ PUBLIC_CWD_SITE_ID=kiwi
 
 3. 重新部署评论 Worker。Pages 项目不需要任何 Turnstile 变量：Site Key 由 `/api/config/comments` 下发给前端。
 
-两个变量必须同时设置才会启用。Invisible 模式要求站点的隐私说明引用 [Cloudflare Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)。
+两个变量必须同时设置才会启用。Invisible 模式要求站点的隐私说明引用 [Cloudflare Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)，已写在 `/privacy/`（`src/pages/privacy.astro`）；评论系统收集的信息有变化时同步更新该页。
 
 本地调试可在 `backend/.dev.vars`（已忽略）里填 Cloudflare 的[测试密钥](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)。测试密钥的校验结果不带 `action`，所以后端会以 `action-mismatch` 拒绝，只能用来验证前端取令牌和错误提示。
 
