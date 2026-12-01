@@ -366,7 +366,9 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 
 	function renderPanel() {
 		if (!open) return;
-		const draftText = panel.querySelector('textarea')?.value ?? '';
+		const typed = (name: string) =>
+			panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${name}"]`)?.value;
+		const kept = { content: typed('content') ?? '', name: typed('name'), email: typed('email') };
 		panel.replaceChildren();
 		const close = el('button', 'ic-panel__close');
 		close.type = 'button';
@@ -390,12 +392,14 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 			}
 			panel.append(section);
 		}
-		panel.append(renderForm(draftText));
+		panel.append(renderForm(kept));
 	}
 
-	function renderForm(text: string): HTMLFormElement {
+	function renderForm(kept: { content: string; name?: string; email?: string }): HTMLFormElement {
 		const form = el('form', 'ic-form');
-		const user = loadUser();
+		const saved = loadUser();
+		// What the reader typed in this panel wins over the remembered identity.
+		const user = { ...saved, name: kept.name ?? saved.name, email: kept.email ?? saved.email };
 		// A thread whose passage is gone can only be replied to, not extended.
 		const target = open!.threads[0];
 		if (!replyTo && !target.loc) replyTo = target.roots[0]?.comment ?? null;
@@ -422,7 +426,7 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		textarea.maxLength = 2000;
 		textarea.placeholder = t.placeholder;
 		textarea.setAttribute('aria-label', t.placeholder);
-		textarea.value = text;
+		textarea.value = kept.content;
 		form.append(textarea);
 
 		const input = (name: string, type: string, label: string, value: string, autocomplete: string) => {
