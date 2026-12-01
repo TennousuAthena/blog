@@ -41,6 +41,7 @@ export const ui = {
 		'inline.pending': '已提交，审核后显示',
 		'inline.error': '发送失败，请稍后再试',
 		'inline.orphans': '原文已修改的划线',
+		'inline.verifying': '人机验证未完成，请稍后再试',
 		'404.title': '404',
 		'404.message': '页面不存在，或已被移动。',
 		'404.home': '回到首页',
@@ -81,6 +82,7 @@ export const ui = {
 		'inline.pending': 'Submitted. It will appear after review.',
 		'inline.error': 'Could not send. Try again later.',
 		'inline.orphans': 'Highlights on edited text',
+		'inline.verifying': 'Verification is not ready yet. Try again in a moment.',
 	},
 } as const;
 

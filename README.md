@@ -45,6 +45,25 @@ PUBLIC_CWD_SITE_ID=kiwi
 
 渲染时先按段落哈希和偏移定位，段落改动后退回到全文查找原文；找不到的讨论收在正文末尾的“原文已修改的划线”里。一次划线限一个段落内、最多 200 字，代码块、公式和图表不可划。实现见 `src/scripts/inline-comments.ts` 与 `src/lib/inline-anchor.ts`。
 
+### 评论人机验证（Cloudflare Turnstile）
+
+文末评论和划线评论在提交时都带上 Turnstile 令牌，由评论 Worker（`backend/`）调用 Cloudflare Siteverify 校验。Worker 没有配置密钥时不启用，行为与之前相同。
+
+1. Cloudflare 后台 → Turnstile → Add widget：Hostname 填 `blog.kiwi.moe`，Widget Mode 选 **Invisible**（访客看不到任何控件；想在可疑请求时弹出勾选框可改选 Managed，代码不用改）。
+2. 在评论 Worker 上设置（Settings → Variables and Secrets，或 `npx wrangler secret put <名称>`）：
+
+| 名称 | 值 |
+| --- | --- |
+| `TURNSTILE_SITE_KEY` | 小组件的 Site Key（公开） |
+| `TURNSTILE_SECRET_KEY` | 小组件的 Secret Key，类型选 Secret，不要写进 `wrangler.jsonc` |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | `blog.kiwi.moe`（逗号分隔，可选，建议设置） |
+
+3. 重新部署评论 Worker。Pages 项目不需要任何 Turnstile 变量：Site Key 由 `/api/config/comments` 下发给前端。
+
+两个变量必须同时设置才会启用。Invisible 模式要求站点的隐私说明引用 [Cloudflare Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/)。
+
+本地调试可在 `backend/.dev.vars`（已忽略）里填 Cloudflare 的[测试密钥](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)。测试密钥的校验结果不带 `action`，所以后端会以 `action-mismatch` 拒绝，只能用来验证前端取令牌和错误提示。
+
 ## Notion 内容同步
 
 本主题内置 Notion → MDX 单向同步：一个 Notion 数据库中的 **Published** 页面会被物化为 `src/content/blog/notion/` 下的本地 MDX 与图片，再随 Astro 静态构建发布。同步脚本只写受管根 `src/content/blog/notion/`，不会删除手写文章或 `src/assets/`。

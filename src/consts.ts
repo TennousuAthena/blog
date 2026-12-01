@@ -35,5 +35,5 @@ export const CWD = {
 		(import.meta.env.SITE === SITE_URL ? `${SITE_URL}/api/cwd` : ''),
 	siteId: import.meta.env.PUBLIC_CWD_SITE_ID ?? 'mojian',
 	/** Lock widget version for stability */
-	widgetVersion: '0.1.11',
+	widgetVersion: '0.2.2',
 };
