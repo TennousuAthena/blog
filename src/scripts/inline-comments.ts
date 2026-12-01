@@ -707,8 +707,16 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 	/** Quote links in the admin panel and notifications end in `#b-<block>-<offset>`. */
 	function openFromHash() {
 		const id = /^#b-([a-z0-9]+-\d+)$/.exec(location.hash)?.[1];
-		const thread = id && threads.find((item) => item.ids.includes(id));
-		if (!thread) return;
+		if (!id) return;
+		const thread = threads.find((item) => item.ids.includes(id));
+		if (!thread) {
+			// Not public (pending review or deleted): still bring the passage's block into view.
+			const block = id.slice(0, id.lastIndexOf('-'));
+			allBlocks()
+				.find((item) => item.id === block)
+				?.el.scrollIntoView({ block: 'center' });
+			return;
+		}
 		const anchorEl = thread.loc ? markFor(thread.key) : orphanButton;
 		anchorEl?.scrollIntoView({ block: 'center' });
 		openPanel([thread], anchorEl, anchorEl);
