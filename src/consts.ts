@@ -25,13 +25,15 @@ export const SOCIAL = {
 
 /**
  * CWD comment system — https://cwd.js.org/
- * Deploy your own API via Cloudflare Workers, then fill these in.
- * Leave apiBaseUrl empty to show a setup hint instead of loading the widget.
+ * Builds for the production site default to the deployed API; PUBLIC_CWD_* env vars override.
+ * An empty apiBaseUrl (dev and preview default) shows a setup hint instead of the widget,
+ * so preview deployments cannot post into live threads.
  */
 export const CWD = {
-	/** e.g. https://your-cwd-api.workers.dev */
-	apiBaseUrl: import.meta.env.PUBLIC_CWD_API_BASE_URL ?? '',
-	siteId: import.meta.env.PUBLIC_CWD_SITE_ID ?? 'kiwi',
+	apiBaseUrl:
+		import.meta.env.PUBLIC_CWD_API_BASE_URL ??
+		(import.meta.env.SITE === SITE_URL ? `${SITE_URL}/api/cwd` : ''),
+	siteId: import.meta.env.PUBLIC_CWD_SITE_ID ?? 'mojian',
 	/** Lock widget version for stability */
 	widgetVersion: '0.1.11',
 };
