@@ -147,7 +147,6 @@
 /* One bordered composer: the text on top, name / email / website as a row of inline fields below. */
 .cwd-form-fields {
 	gap: 0;
-	overflow: hidden;
 	border: 1px solid var(--line);
 	border-radius: var(--radius-sm);
 	background: var(--paper);
@@ -162,9 +161,13 @@
 	gap: 0;
 }
 
-/* The same text is the textarea placeholder (commentPlaceholder). */
-.cwd-form-fields > .cwd-form-field > .cwd-form-label {
+/* The label repeats the textarea placeholder; keep it when the placeholder is blank. */
+.cwd-form-fields > .cwd-form-field:has(textarea[placeholder]:not([placeholder=''])) > .cwd-form-label {
 	display: none;
+}
+
+.cwd-form-fields > .cwd-form-field > .cwd-form-label {
+	padding: 12px 12px 0;
 }
 
 .cwd-form-row {
@@ -178,7 +181,14 @@
 }
 
 .cwd-form-field-wrapper {
+	flex-direction: row;
+	align-items: center;
 	gap: 0;
+}
+
+.cwd-form-field-wrapper > .cwd-form-field {
+	flex: 1;
+	min-width: 0;
 }
 
 .cwd-form-row .cwd-form-field {
@@ -234,6 +244,14 @@
 	box-shadow: none;
 }
 
+@media (forced-colors: active) {
+	.cwd-form-field input:focus-visible,
+	.cwd-form-field textarea:focus-visible {
+		outline: 2px solid Highlight !important;
+		outline-offset: -2px;
+	}
+}
+
 .cwd-form-field input:disabled,
 .cwd-form-field textarea:disabled {
 	background: none;
@@ -266,11 +284,12 @@
 	padding: 0 12px 8px;
 }
 
+/* Sits beside the email input instead of on top of it. */
 .cwd-admin-controls {
-	top: 8px;
-	right: 12px;
-	padding-left: 8px;
-	background: var(--paper);
+	position: static;
+	flex: none;
+	order: 1;
+	padding-right: 12px;
 }
 
 @media (max-width: 640px) {
