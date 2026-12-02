@@ -1,5 +1,9 @@
 ---
+import Feed from 'reicon/icons/Feed';
+import FileText from 'reicon/icons/FileText';
 import Menu from 'reicon/icons/Menu';
+import Tag from 'reicon/icons/Tag';
+import User from 'reicon/icons/User';
 import X from 'reicon/icons/X';
 import { SITE_TITLE, SOCIAL } from '../consts';
 import type { Lang } from '../i18n/ui';
@@ -16,10 +20,10 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 
 const links = [
-	{ href: localePath('/blog', lang), label: t('nav.blog') },
-	{ href: localePath('/tags', lang), label: t('nav.tags') },
-	{ href: localePath('/about', lang), label: t('nav.about') },
-	{ href: lang === 'en' ? '/en/rss.xml' : SOCIAL.rss, label: t('nav.rss') },
+	{ href: localePath('/blog', lang), label: t('nav.blog'), icon: FileText },
+	{ href: localePath('/tags', lang), label: t('nav.tags'), icon: Tag },
+	{ href: localePath('/about', lang), label: t('nav.about'), icon: User },
+	{ href: lang === 'en' ? '/en/rss.xml' : SOCIAL.rss, label: t('nav.rss'), icon: Feed },
 ];
 ---
 
@@ -28,7 +32,14 @@ const links = [
 		<a class="brand" href={localePath('/', lang)}>{SITE_TITLE}</a>
 
 		<nav class="site-nav" id="site-nav" aria-label={t('nav.main')}>
-			{links.map((link) => <HeaderLink href={link.href}>{link.label}</HeaderLink>)}
+			{
+				links.map((link) => (
+					<HeaderLink href={link.href}>
+						<Icon icon={link.icon} />
+						{link.label}
+					</HeaderLink>
+				))
+			}
 		</nav>
 
 		<div class="site-header__actions">
@@ -114,6 +125,9 @@ const links = [
 	}
 
 	.site-nav :global(a) {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
 		color: var(--ink-muted);
 		font-size: 14px;
 		line-height: 24px;
@@ -192,6 +206,7 @@ const links = [
 		}
 
 		.site-nav :global(a) {
+			gap: 8px;
 			padding: 12px 0;
 			font-size: 16px;
 		}

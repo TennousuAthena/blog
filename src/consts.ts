@@ -1,6 +1,7 @@
 export const SITE_TITLE = 'Kiwi Blog';
 export const SITE_TITLE_EN = 'Kiwi Blog';
 export const SITE_AUTHOR = '奇异果';
+export const SITE_COPYRIGHT = 'Kiwi.moe';
 export const SITE_URL = 'https://blog.kiwi.moe';
 
 export const SITE = {
