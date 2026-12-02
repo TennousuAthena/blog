@@ -100,8 +100,9 @@
 		mermaid.initialize({
 			startOnLoad: false,
 			theme: 'base',
+			look: 'classic',
 			themeVariables: mode() === 'dark' ? DARK : LIGHT,
-			flowchart: { curve: 'basis', padding: 14, htmlLabels: true },
+			flowchart: { curve: 'basis', padding: 14, htmlLabels: true, wrappingWidth: 200, minNodeWidth: 0 },
 			sequence: { actorMargin: 48, messageMargin: 36 },
 			securityLevel: 'strict',
 		});
