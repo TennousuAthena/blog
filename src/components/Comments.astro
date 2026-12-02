@@ -32,6 +32,7 @@ const widgetLang = cwdLang(lang);
 					data-title={postTitle}
 					data-lang={widgetLang}
 					data-css={customCssUrl}
+					data-placeholder={t('inline.placeholder')}
 				/>
 			) : (
 				<div class="comments__setup">
@@ -68,6 +69,7 @@ const widgetLang = cwdLang(lang);
 							lang: root.getAttribute('data-lang') || 'auto',
 							theme: theme,
 							customCssUrl: root.getAttribute('data-css') || undefined,
+							commentPlaceholder: root.getAttribute('data-placeholder') || undefined,
 							pageSize: 20,
 						});
 						comments.mount();
