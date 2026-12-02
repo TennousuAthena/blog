@@ -25,6 +25,7 @@ const markdownUrl = postMarkdownPath(post, lang);
 	title={title}
 	description={description}
 	image={heroImage}
+	article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}
 	lang={lang}
 	markdownUrl={markdownUrl}
 >

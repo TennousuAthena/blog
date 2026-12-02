@@ -11,11 +11,12 @@ interface Props {
 	title: string;
 	description: string;
 	image?: ImageMetadata;
+	article?: { publishedTime: Date; modifiedTime?: Date; tags?: string[] };
 	lang?: Lang;
 	markdownUrl?: string;
 }
 
-const { title, description, image, lang = 'zh', markdownUrl } = Astro.props;
+const { title, description, image, article, lang = 'zh', markdownUrl } = Astro.props;
 const t = useTranslations(lang);
 ---
 
@@ -26,6 +27,7 @@ const t = useTranslations(lang);
 			title={title}
 			description={description}
 			image={image}
+			article={article}
 			lang={lang}
 			markdownUrl={markdownUrl}
 		/>
