@@ -1,6 +1,10 @@
 ---
-import Menu from 'reicon/icons/Menu';
-import X from 'reicon/icons/X';
+import Rss from '@tabler/icons/outline/rss.svg?raw';
+import FileText from '@tabler/icons/outline/file-text.svg?raw';
+import Menu from '@tabler/icons/outline/menu-2.svg?raw';
+import Tag from '@tabler/icons/outline/tag.svg?raw';
+import User from '@tabler/icons/outline/user.svg?raw';
+import X from '@tabler/icons/outline/x.svg?raw';
 import { SITE_TITLE, SOCIAL } from '../consts';
 import type { Lang } from '../i18n/ui';
 import { localePath, useTranslations } from '../i18n/utils';
@@ -16,10 +20,10 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 
 const links = [
-	{ href: localePath('/blog', lang), label: t('nav.blog') },
-	{ href: localePath('/tags', lang), label: t('nav.tags') },
-	{ href: localePath('/about', lang), label: t('nav.about') },
-	{ href: lang === 'en' ? '/en/rss.xml' : SOCIAL.rss, label: t('nav.rss') },
+	{ href: localePath('/blog', lang), label: t('nav.blog'), icon: FileText },
+	{ href: localePath('/tags', lang), label: t('nav.tags'), icon: Tag },
+	{ href: localePath('/about', lang), label: t('nav.about'), icon: User },
+	{ href: lang === 'en' ? '/en/rss.xml' : SOCIAL.rss, label: t('nav.rss'), icon: Rss },
 ];
 ---
 
@@ -28,7 +32,14 @@ const links = [
 		<a class="brand" href={localePath('/', lang)}>{SITE_TITLE}</a>
 
 		<nav class="site-nav" id="site-nav" aria-label={t('nav.main')}>
-			{links.map((link) => <HeaderLink href={link.href}>{link.label}</HeaderLink>)}
+			{
+				links.map((link) => (
+					<HeaderLink href={link.href}>
+						<Icon icon={link.icon} />
+						{link.label}
+					</HeaderLink>
+				))
+			}
 		</nav>
 
 		<div class="site-header__actions">
@@ -114,6 +125,9 @@ const links = [
 	}
 
 	.site-nav :global(a) {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
 		color: var(--ink-muted);
 		font-size: 14px;
 		line-height: 24px;
@@ -192,6 +206,7 @@ const links = [
 		}
 
 		.site-nav :global(a) {
+			gap: 8px;
 			padding: 12px 0;
 			font-size: 16px;
 		}

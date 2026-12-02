@@ -213,7 +213,7 @@ td {
 	margin-inline: auto;
 }
 
-/* Reicon: 18px glyph, 1.5px line, inside a 24px transparent frame */
+/* Tabler Icons: 18px glyph, 1.5px line, inside a 24px transparent frame */
 .icon {
 	display: inline-grid;
 	place-items: center;
@@ -225,9 +225,11 @@ td {
 .icon svg {
 	width: 18px;
 	height: 18px;
+	fill: none;
 	stroke: currentColor;
-	/* Reicon outlines are 1.5 units wide on a 24 grid; +0.5 gives 2 units = 1.5px at 18px */
-	stroke-width: 0.5;
+	/* 2 units on the 24 grid = 1.5px at 18px */
+	stroke-width: 2;
+	stroke-linecap: round;
 	stroke-linejoin: round;
 }
 

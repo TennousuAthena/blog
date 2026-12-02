@@ -1,7 +1,12 @@
 ---
-import { SITE_AUTHOR, SOCIAL } from '../consts';
+import Github from '@tabler/icons/outline/brand-github.svg?raw';
+import Rss from '@tabler/icons/outline/rss.svg?raw';
+import ShieldCheck from '@tabler/icons/outline/shield-check.svg?raw';
+import Sparkles from '@tabler/icons/outline/sparkles.svg?raw';
+import { SITE_COPYRIGHT, SOCIAL } from '../consts';
 import type { Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
+import Icon from './Icon.astro';
 
 interface Props {
 	lang: Lang;
@@ -14,11 +19,11 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
 	<div class="site-footer__inner container">
-		<span>© {year} {SITE_AUTHOR}</span>
-		<a href={lang === 'en' ? '/en/rss.xml' : SOCIAL.rss}>RSS</a>
-		<a href={lang === 'en' ? '/en/privacy/' : '/privacy/'}>{t('privacy.title')}</a>
-		<a href="/llms.txt">llms.txt</a>
-		<a href={SOCIAL.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+		<span>© {year} {SITE_COPYRIGHT}</span>
+		<a href={lang === 'en' ? '/en/rss.xml' : SOCIAL.rss}><Icon icon={Rss} />RSS</a>
+		<a href={lang === 'en' ? '/en/privacy/' : '/privacy/'}><Icon icon={ShieldCheck} />{t('privacy.title')}</a>
+		<a href="/llms.txt"><Icon icon={Sparkles} />llms.txt</a>
+		<a href={SOCIAL.github} target="_blank" rel="noopener noreferrer"><Icon icon={Github} />GitHub</a>
 	</div>
 </footer>
 
@@ -42,6 +47,9 @@ const year = new Date().getFullYear();
 	}
 
 	.site-footer a {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
 		color: inherit;
 	}
 
