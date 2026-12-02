@@ -52,3 +52,23 @@ export function findTranslation(
 			(p.data.translationKey === key || postSlug(p) === key),
 	);
 }
+
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
+
+/** Source file of the post cover on disk, if the post has one. */
+export function postCoverFile(post: CollectionEntry<'blog'>): string | undefined {
+	return (post.data.heroImage as { fsPath?: string } | undefined)?.fsPath;
+}
+
+/**
+ * Site path of the generated social preview (src/pages/og/[...id].jpg.ts), if the post has a cover.
+ * The query carries the cover file name (content-hashed by the Notion sync) so a replaced cover
+ * gets a new URL; crawlers cache preview images by URL.
+ */
+export function postOgImagePath(post: CollectionEntry<'blog'>): string | undefined {
+	const file = postCoverFile(post);
+	if (!file) return undefined;
+	const version = file.slice(file.lastIndexOf('/') + 1).replace(/\.[^.]*$/, '');
+	return `/og/${post.id}.jpg?v=${encodeURIComponent(version)}`;
+}
