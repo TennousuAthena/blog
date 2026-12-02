@@ -1,8 +1,8 @@
 ---
-import Code from 'reicon/icons/Code';
-import Feed from 'reicon/icons/Feed';
-import ShieldCheck from 'reicon/icons/ShieldCheck';
-import Sparkles from 'reicon/icons/Sparkles';
+import Github from '@tabler/icons/outline/brand-github.svg?raw';
+import Rss from '@tabler/icons/outline/rss.svg?raw';
+import ShieldCheck from '@tabler/icons/outline/shield-check.svg?raw';
+import Sparkles from '@tabler/icons/outline/sparkles.svg?raw';
 import { SITE_COPYRIGHT, SOCIAL } from '../consts';
 import type { Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
@@ -20,10 +20,10 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
 	<div class="site-footer__inner container">
 		<span>© {year} {SITE_COPYRIGHT}</span>
-		<a href={lang === 'en' ? '/en/rss.xml' : SOCIAL.rss}><Icon icon={Feed} />RSS</a>
+		<a href={lang === 'en' ? '/en/rss.xml' : SOCIAL.rss}><Icon icon={Rss} />RSS</a>
 		<a href={lang === 'en' ? '/en/privacy/' : '/privacy/'}><Icon icon={ShieldCheck} />{t('privacy.title')}</a>
 		<a href="/llms.txt"><Icon icon={Sparkles} />llms.txt</a>
-		<a href={SOCIAL.github} target="_blank" rel="noopener noreferrer"><Icon icon={Code} />GitHub</a>
+		<a href={SOCIAL.github} target="_blank" rel="noopener noreferrer"><Icon icon={Github} />GitHub</a>
 	</div>
 </footer>
 

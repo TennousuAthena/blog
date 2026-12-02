@@ -1,10 +1,10 @@
 ---
-import Feed from 'reicon/icons/Feed';
-import FileText from 'reicon/icons/FileText';
-import Menu from 'reicon/icons/Menu';
-import Tag from 'reicon/icons/Tag';
-import User from 'reicon/icons/User';
-import X from 'reicon/icons/X';
+import Rss from '@tabler/icons/outline/rss.svg?raw';
+import FileText from '@tabler/icons/outline/file-text.svg?raw';
+import Menu from '@tabler/icons/outline/menu-2.svg?raw';
+import Tag from '@tabler/icons/outline/tag.svg?raw';
+import User from '@tabler/icons/outline/user.svg?raw';
+import X from '@tabler/icons/outline/x.svg?raw';
 import { SITE_TITLE, SOCIAL } from '../consts';
 import type { Lang } from '../i18n/ui';
 import { localePath, useTranslations } from '../i18n/utils';
@@ -23,7 +23,7 @@ const links = [
 	{ href: localePath('/blog', lang), label: t('nav.blog'), icon: FileText },
 	{ href: localePath('/tags', lang), label: t('nav.tags'), icon: Tag },
 	{ href: localePath('/about', lang), label: t('nav.about'), icon: User },
-	{ href: lang === 'en' ? '/en/rss.xml' : SOCIAL.rss, label: t('nav.rss'), icon: Feed },
+	{ href: lang === 'en' ? '/en/rss.xml' : SOCIAL.rss, label: t('nav.rss'), icon: Rss },
 ];
 ---
 
