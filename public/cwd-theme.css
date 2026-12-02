@@ -82,6 +82,15 @@
 	--icon: var(--icon-thumb-up);
 }
 
+/* Forced colours repaint backgrounds, which would erase a masked glyph. */
+@media (forced-colors: active) {
+	.cwd-like-icon-wrapper,
+	.cwd-comment-like-icon-wrapper {
+		forced-color-adjust: none;
+		background: ButtonText;
+	}
+}
+
 /* ── Article like ── */
 
 .cwd-comments-header {
@@ -135,28 +144,102 @@
 	display: none;
 }
 
+/* One bordered composer: the text on top, name / email / website as a row of inline fields below. */
 .cwd-form-fields {
-	gap: 16px;
+	gap: 0;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	background: var(--paper);
+}
+
+.cwd-form-fields:focus-within {
+	border-color: var(--ink-muted);
+}
+
+.cwd-form-fields > .cwd-form-field {
+	order: 1;
+	gap: 0;
+}
+
+/* The same text is the textarea placeholder (commentPlaceholder). */
+.cwd-form-fields > .cwd-form-field > .cwd-form-label {
+	display: none;
 }
 
 .cwd-form-row {
-	gap: 16px;
+	order: 2;
+	gap: 0;
+	border-top: 1px solid var(--line);
 }
 
-.cwd-form-field,
+.cwd-form-row > * + * {
+	border-left: 1px solid var(--line);
+}
+
 .cwd-form-field-wrapper {
-	gap: 8px;
+	gap: 0;
+}
+
+.cwd-form-row .cwd-form-field {
+	flex-flow: row wrap;
+	align-content: flex-start;
+	align-items: center;
+	gap: 0 8px;
+	padding: 0 12px;
 }
 
 .cwd-form-label {
+	flex: none;
 	color: var(--ink-muted);
 	font-size: 14px;
 	font-weight: 400;
 	line-height: 24px;
+	white-space: nowrap;
+}
+
+.cwd-form-row .cwd-form-field:focus-within .cwd-form-label {
+	color: var(--ink);
 }
 
 .cwd-form-field input,
-.cwd-form-field textarea,
+.cwd-form-field textarea {
+	padding: 8px 0;
+	border: 0;
+	border-radius: 0;
+	color: var(--ink);
+	background: none;
+	font: inherit;
+	line-height: 24px;
+}
+
+.cwd-form-row .cwd-form-field input {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+}
+
+.cwd-form-field textarea {
+	display: block;
+	min-height: 96px;
+	padding: 12px;
+}
+
+/* The composer border and the label colour show focus instead of a ring per field. */
+.cwd-form-field input:focus,
+.cwd-form-field textarea:focus,
+.cwd-form-field input:focus-visible,
+.cwd-form-field textarea:focus-visible {
+	outline: 0 !important;
+	box-shadow: none;
+}
+
+.cwd-form-field input:disabled,
+.cwd-form-field textarea:disabled {
+	background: none;
+	opacity: 0.5;
+}
+
 .cwd-form-input,
 .cwd-reply-textarea {
 	padding: 8px 12px;
@@ -168,16 +251,33 @@
 	line-height: 24px;
 }
 
-.cwd-form-field input:focus,
-.cwd-form-field textarea:focus,
 .cwd-form-input:focus,
 .cwd-reply-textarea:focus {
-	border-color: var(--line);
+	border-color: var(--ink-muted);
 	box-shadow: none;
 }
 
-.cwd-form-field textarea {
-	min-height: 120px;
+.cwd-form-row .cwd-error-text {
+	flex-basis: 100%;
+	padding-bottom: 8px;
+}
+
+.cwd-form-fields > .cwd-form-field > .cwd-error-text {
+	padding: 0 12px 8px;
+}
+
+.cwd-admin-controls {
+	top: 8px;
+	right: 12px;
+	padding-left: 8px;
+	background: var(--paper);
+}
+
+@media (max-width: 640px) {
+	.cwd-form-row > * + * {
+		border-top: 1px solid var(--line);
+		border-left: 0;
+	}
 }
 
 .cwd-form-field input.cwd-input-error,
