@@ -61,7 +61,14 @@ export function postCoverFile(post: CollectionEntry<'blog'>): string | undefined
 	return (post.data.heroImage as { fsPath?: string } | undefined)?.fsPath;
 }
 
-/** Site path of the generated social preview (src/pages/og/[...id].jpg.ts), if the post has a cover. */
+/**
+ * Site path of the generated social preview (src/pages/og/[...id].jpg.ts), if the post has a cover.
+ * The query carries the cover file name (content-hashed by the Notion sync) so a replaced cover
+ * gets a new URL; crawlers cache preview images by URL.
+ */
 export function postOgImagePath(post: CollectionEntry<'blog'>): string | undefined {
-	return postCoverFile(post) ? `/og/${post.id}.jpg` : undefined;
+	const file = postCoverFile(post);
+	if (!file) return undefined;
+	const version = file.slice(file.lastIndexOf('/') + 1).replace(/\.[^.]*$/, '');
+	return `/og/${post.id}.jpg?v=${encodeURIComponent(version)}`;
 }
