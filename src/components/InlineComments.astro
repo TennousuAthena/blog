@@ -27,6 +27,7 @@ const strings = {
 	pending: t('inline.pending'),
 	error: t('inline.error'),
 	orphans: t('inline.orphans'),
+	verifying: t('inline.verifying'),
 };
 ---
 
@@ -288,7 +289,12 @@ const strings = {
 		resize: vertical;
 	}
 
+	.ic-form__challenge:empty {
+		display: none;
+	}
+
 	.ic-form__wide,
+	.ic-form__challenge,
 	.ic-form__to,
 	.ic-form__msg {
 		grid-column: 1 / -1;

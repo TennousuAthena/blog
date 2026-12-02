@@ -44,6 +44,32 @@ interface Block {
 const BLOCKS = 'p, li, h2, h3, h4, h5, h6, td, th';
 const SKIP = 'pre, figure, svg, .mermaid, .katex, .ic-ui';
 const USER_KEY = 'cwd_user_info';
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+interface Turnstile {
+	render(container: HTMLElement, options: Record<string, unknown>): string;
+	reset(id: string): void;
+	remove(id: string): void;
+}
+
+let turnstileScript: Promise<Turnstile> | null = null;
+
+function loadTurnstile(): Promise<Turnstile> {
+	turnstileScript ??= new Promise<Turnstile>((resolve, reject) => {
+		const ready = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+		if (ready()) return resolve(ready()!);
+		const script = document.createElement('script');
+		script.src = TURNSTILE_SRC;
+		script.async = true;
+		script.addEventListener('load', () => (ready() ? resolve(ready()!) : reject(new Error('turnstile'))));
+		script.addEventListener('error', () => reject(new Error('turnstile')));
+		document.head.append(script);
+	}).catch((error) => {
+		turnstileScript = null;
+		throw error;
+	});
+	return turnstileScript;
+}
 
 const config = document.querySelector<HTMLElement>('[data-ic-config]');
 const scope = document.querySelector<HTMLElement>('[data-ic-scope]');
@@ -66,6 +92,56 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 	let replyTo: RawComment | null = null;
 	let needsAdminKey = false;
 	let editingUser = false;
+	/** Turnstile site key from the API config; empty when the backend does not require it. */
+	let siteKey = '';
+	const challenge: { id: string | null; token: string; waiting: ((token: string) => void)[] } = {
+		id: null,
+		token: '',
+		waiting: [],
+	};
+
+	function setToken(token: string) {
+		challenge.token = token;
+		if (token) challenge.waiting.splice(0).forEach((resolve) => resolve(token));
+	}
+
+	/** Runs the Turnstile challenge for the current form; it only shows itself if interaction is needed. */
+	async function mountChallenge(container: HTMLElement) {
+		try {
+			const turnstile = await loadTurnstile();
+			if (challenge.id) turnstile.remove(challenge.id);
+			challenge.id = null;
+			setToken('');
+			if (!container.isConnected) return;
+			challenge.id = turnstile.render(container, {
+				sitekey: siteKey,
+				action: 'comment',
+				size: 'flexible',
+				appearance: 'interaction-only',
+				theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+				callback: setToken,
+				'expired-callback': () => setToken(''),
+				'timeout-callback': () => setToken(''),
+				'error-callback': () => setToken(''),
+			});
+		} catch (error) {
+			console.warn('[inline-comments]', error);
+		}
+	}
+
+	function resetChallenge() {
+		setToken('');
+		if (challenge.id) (window as unknown as { turnstile?: Turnstile }).turnstile?.reset(challenge.id);
+	}
+
+	/** The current token, waiting up to 15s for a challenge that is still running. */
+	function challengeToken(): Promise<string> {
+		if (challenge.token) return Promise.resolve(challenge.token);
+		return new Promise((resolve) => {
+			challenge.waiting.push(resolve);
+			setTimeout(() => resolve(''), 15000);
+		});
+	}
 
 	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => {
 		const node = document.createElement(tag);
@@ -460,6 +536,10 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 			form.append(key);
 		}
 
+		const holder = el('div', 'ic-form__challenge');
+		form.append(holder);
+		if (siteKey) queueMicrotask(() => mountChallenge(holder));
+
 		const message = el('p', 'ic-form__msg');
 		message.setAttribute('role', 'status');
 		const submit = el('button', 'ic-form__submit', t.submit);
@@ -503,12 +583,22 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 			submit.disabled = true;
 			message.textContent = '';
 			try {
+				if (siteKey) {
+					const token = await challengeToken();
+					if (!token) {
+						message.textContent = t.verifying;
+						return;
+					}
+					payload.turnstileToken = token;
+				}
 				const res = await fetch(`${api}/api/comments`, {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify(payload),
 				});
 				const json = await res.json().catch(() => ({}));
+				// Tokens are single-use; get a fresh one unless the server did not redeem it.
+				if (json.turnstileConsumed !== false) resetChallenge();
 				if (!res.ok) {
 					if (res.status === 401 && json.requireAuth && !needsAdminKey) {
 						needsAdminKey = true;
@@ -737,6 +827,18 @@ function init(config: HTMLElement, scope: HTMLElement, prose: HTMLElement) {
 		openPanel([thread], anchorEl, anchorEl);
 		hashKey = thread.key;
 	}
+
+	fetch(`${api}/api/config/comments`)
+		.then((res) => (res.ok ? res.json() : {}))
+		.then((json) => {
+			siteKey = typeof json.turnstileSiteKey === 'string' ? json.turnstileSiteKey : '';
+			if (!siteKey) return;
+			// A form opened before the config arrived has no challenge yet.
+			const holder = panel.querySelector<HTMLElement>('.ic-form__challenge');
+			if (holder) mountChallenge(holder);
+			else loadTurnstile().catch(() => {});
+		})
+		.catch(() => {});
 
 	window.addEventListener('hashchange', openFromHash);
 	load()

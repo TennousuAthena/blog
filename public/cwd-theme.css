@@ -82,3 +82,9 @@ button,
 [class*='submit'] {
 	border-radius: var(--cwd-radius) !important;
 }
+
+/* Turnstile runs invisibly; only reserve space when Cloudflare shows a challenge. */
+.cwd-turnstile-container:not(:has(iframe)) {
+	min-height: 0;
+	margin-top: 0;
+}

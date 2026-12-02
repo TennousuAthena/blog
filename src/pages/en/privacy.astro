@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, SOCIAL } from '../../consts';
+import { useTranslations } from '../../i18n/utils';
+
+const lang = 'en' as const;
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={t('privacy.title')} description={SITE.en.description} lang={lang}>
+	<section class="page container">
+		<h1 class="page__title">{t('privacy.title')}</h1>
+		<div class="prose">
+			<h2>Browsing</h2>
+			<p>
+				This site is hosted on Cloudflare, which processes network request data such as your IP address. The comment widget counts article
+				views; only the count is stored, not who visited.
+			</p>
+			<h2>Comments</h2>
+			<p>When you post a comment or an inline comment, the comment service stores:</p>
+			<ul>
+				<li>The name, email, website and text you enter</li>
+				<li>Your IP address and browser user agent, used for rate limiting and abuse prevention</li>
+			</ul>
+			<p>
+				Your name and comment are shown publicly. Avatars are served by Gravatar from a hash of your email. New comments and replies may
+				be sent as notifications by email or Telegram.
+			</p>
+			<h2>Bot protection</h2>
+			<p>
+				Comment forms use Cloudflare Turnstile to tell people from automated programs. Turnstile collects and processes device and network
+				information in the background, subject to the
+				<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer"
+					>Cloudflare Turnstile Privacy Addendum</a
+				>.
+			</p>
+			<h2>Browser storage</h2>
+			<p>
+				Your theme preference, the name and email you entered, and a random identifier used for likes are kept in your browser. Clearing
+				site data removes them. This site has no advertising or cross-site tracking.
+			</p>
+			<h2>Removal</h2>
+			<p>
+				To have your comments or related data removed, contact me on
+				<a href={SOCIAL.github} target="_blank" rel="noopener noreferrer">GitHub</a>.
+			</p>
+		</div>
+	</section>
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, SOCIAL } from '../consts';
+import { useTranslations } from '../i18n/utils';
+
+const lang = 'zh' as const;
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={t('privacy.title')} description={SITE.zh.description} lang={lang}>
+	<section class="page container">
+		<h1 class="page__title">{t('privacy.title')}</h1>
+		<div class="prose">
+			<h2>浏览</h2>
+			<p>
+				本站托管在 Cloudflare，访问时 Cloudflare 会处理你的 IP 地址等网络请求信息。评论组件加载时会记录文章的访问次数，只保存计数，不保存访客身份。
+			</p>
+			<h2>评论</h2>
+			<p>发表文末评论或划线评论时，评论服务会保存：</p>
+			<ul>
+				<li>你填写的昵称、邮箱、网址和评论内容</li>
+				<li>你的 IP 地址和浏览器标识，用于限制频率和拦截滥用</li>
+			</ul>
+			<p>
+				昵称和评论内容公开显示。头像由 Gravatar 按邮箱的哈希值提供。有新评论或回复时，相关内容可能通过邮件或 Telegram 发送通知。
+			</p>
+			<h2>人机验证</h2>
+			<p>
+				评论表单使用 Cloudflare Turnstile 区分真人与自动程序。Turnstile 会在后台收集并处理你的设备与网络信息，受{' '}
+				<a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer"
+					>Cloudflare Turnstile 隐私附录</a
+				>
+				约束。
+			</p>
+			<h2>浏览器本地存储</h2>
+			<p>主题偏好、你填写过的昵称和邮箱，以及点赞用的随机标识保存在你的浏览器里，清除站点数据即可删除。本站不使用广告或跨站跟踪。</p>
+			<h2>删除</h2>
+			<p>想删除自己的评论或相关信息，请在 <a href={SOCIAL.github} target="_blank" rel="noopener noreferrer">GitHub</a> 联系我。</p>
+		</div>
+	</section>
+</BaseLayout>
