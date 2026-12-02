@@ -52,3 +52,16 @@ export function findTranslation(
 			(p.data.translationKey === key || postSlug(p) === key),
 	);
 }
+
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
+
+/** Source file of the post cover on disk, if the post has one. */
+export function postCoverFile(post: CollectionEntry<'blog'>): string | undefined {
+	return (post.data.heroImage as { fsPath?: string } | undefined)?.fsPath;
+}
+
+/** Site path of the generated social preview (src/pages/og/[...id].jpg.ts), if the post has a cover. */
+export function postOgImagePath(post: CollectionEntry<'blog'>): string | undefined {
+	return postCoverFile(post) ? `/og/${post.id}.jpg` : undefined;
+}

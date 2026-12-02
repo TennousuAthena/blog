@@ -3,14 +3,13 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import MermaidTheme from '../components/MermaidTheme.astro';
-import type { ImageMetadata } from 'astro';
 import type { Lang } from '../i18n/ui';
 import { htmlLang, useTranslations } from '../i18n/utils';
 
 interface Props {
 	title: string;
 	description: string;
-	image?: ImageMetadata;
+	image?: string;
 	article?: { publishedTime: Date; modifiedTime?: Date; tags?: string[] };
 	lang?: Lang;
 	markdownUrl?: string;
