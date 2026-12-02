@@ -1,90 +1,689 @@
 /**
- * CWD Shadow DOM theme — follows DESIGN.md tokens.
- * Injected via customCssUrl into the widget shadow root.
+ * CWD Shadow DOM theme — follows DESIGN.md.
+ * Injected via customCssUrl into the widget shadow root, after the widget's own styles.
+ * Site tokens (--ink, --paper, ...) are custom properties on <html>, so they inherit
+ * into the shadow root and follow the page theme without a second palette here.
  * Docs: https://cwd.js.org/guide/frontend-config.html
  */
 
 .cwd-comments-container,
-[data-theme='light'] {
-	--cwd-primary: #0b7a6f;
-	--cwd-primary-hover: #086259;
-
-	--cwd-text: #181818;
-	--cwd-text-secondary: #6a6a6a;
-
-	--cwd-bg: transparent;
-	--cwd-bg-input: #f5f5f5;
-	--cwd-bg-secondary: #f5f5f5;
-	--cwd-bg-reply: #f5f5f5;
-	--cwd-bg-hover: #ececec;
-	--cwd-bg-disabled: #f5f5f5;
-	--cwd-bg-avatar: #ececec;
-
-	--cwd-border: #e8e8e8;
-	--cwd-border-light: #f0f0f0;
-
-	--cwd-error: #6a6a6a;
-	--cwd-bg-error: #f5f5f5;
-	--cwd-border-error: #d0d0d0;
-
-	--cwd-radius: 8px;
-}
-
+[data-theme='light'],
 [data-theme='dark'] {
-	--cwd-primary: #3dbaad;
-	--cwd-primary-hover: #5cc9bd;
+	--cwd-primary: var(--accent);
+	--cwd-primary-hover: var(--accent);
 
-	--cwd-text: #f5f5f5;
-	--cwd-text-secondary: #a0a0a0;
+	--cwd-text: var(--ink);
+	--cwd-text-secondary: var(--ink-muted);
 
-	--cwd-bg: transparent;
-	--cwd-bg-input: #1e1e1e;
-	--cwd-bg-secondary: #1e1e1e;
-	--cwd-bg-reply: #1e1e1e;
-	--cwd-bg-hover: #2c2c2c;
-	--cwd-bg-disabled: #1e1e1e;
-	--cwd-bg-avatar: #2c2c2c;
+	--cwd-bg: var(--paper);
+	--cwd-bg-input: var(--paper);
+	--cwd-bg-secondary: var(--surface);
+	--cwd-bg-reply: transparent;
+	--cwd-bg-hover: var(--surface);
+	--cwd-bg-disabled: var(--surface);
+	--cwd-bg-avatar: var(--surface);
 
-	--cwd-border: #2c2c2c;
-	--cwd-border-light: #242424;
+	--cwd-border: var(--line);
+	--cwd-border-light: var(--line);
+	--cwd-border-active: var(--ink-muted);
 
-	--cwd-error: #a0a0a0;
-	--cwd-bg-error: #1e1e1e;
-	--cwd-border-error: #4a4a4a;
+	--cwd-error: var(--ink);
+	--cwd-bg-error: var(--surface);
+	--cwd-border-error: var(--line);
+
+	--cwd-radius: var(--radius-sm);
+
+	--icon-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572'/%3E%3C/svg%3E");
+	--icon-thumb-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3'/%3E%3C/svg%3E");
 }
 
-.cwd-container {
-	font-family:
-		'Geist Variable',
-		'PingFang SC',
-		'Hiragino Sans GB',
-		'Noto Sans SC',
-		'Microsoft YaHei',
-		system-ui,
-		sans-serif !important;
+.cwd-comments-container {
+	color: var(--ink);
+	background: transparent !important;
+	font-family: var(--font-sans) !important;
 	font-size: 14px !important;
 	line-height: 24px !important;
-	background: transparent !important;
 }
 
-.cwd-header,
+.cwd-comments-container * {
+	box-sizing: border-box;
+	transition: none !important;
+	animation: none !important;
+}
+
+.cwd-comments-container :focus-visible {
+	outline: 2px solid var(--accent) !important;
+	outline-offset: 2px;
+	box-shadow: none !important;
+}
+
+/* ── Tabler outline icons (18px glyph in a 24px box) replace the widget's filled ones ── */
+
+.cwd-like-icon,
+.cwd-comment-like-icon {
+	display: none;
+}
+
+.cwd-like-icon-wrapper,
+.cwd-comment-like-icon-wrapper {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	background: currentColor;
+	-webkit-mask: var(--icon) center / 18px no-repeat;
+	mask: var(--icon) center / 18px no-repeat;
+}
+
+.cwd-like-icon-wrapper {
+	--icon: var(--icon-heart);
+}
+
+.cwd-comment-like-icon-wrapper {
+	--icon: var(--icon-thumb-up);
+}
+
+/* Forced colours repaint backgrounds, which would erase a masked glyph. */
+@media (forced-colors: active) {
+	.cwd-like-icon-wrapper,
+	.cwd-comment-like-icon-wrapper {
+		forced-color-adjust: none;
+		background: ButtonText;
+	}
+}
+
+/* ── Article like ── */
+
 .cwd-comments-header {
-	border-bottom-color: transparent !important;
+	padding: 0 0 24px;
+	border: 0 !important;
 }
 
-.cwd-count,
-.cwd-comments-count {
-	font-weight: 600 !important;
+.cwd-like {
+	justify-content: flex-start;
+	padding: 0;
 }
 
-button,
-.cwd-btn,
-[class*='submit'] {
-	border-radius: var(--cwd-radius) !important;
+.cwd-like-button {
+	flex-direction: row;
+	gap: 8px;
+	min-height: 40px;
+	padding: 8px 16px 8px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	color: var(--ink-muted);
+	background: none;
+	font: inherit;
+}
+
+.cwd-like-button:hover {
+	color: var(--ink);
+	background: none;
+}
+
+.cwd-like-button[data-liked='true'] {
+	color: var(--accent);
+}
+
+.cwd-like-button > div {
+	display: flex;
+	font-size: 14px;
+	line-height: 24px;
+}
+
+/* ── Form ── */
+
+.cwd-comment-form {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.cwd-form-title {
+	display: none;
+}
+
+/* One bordered composer: the text on top, name / email / website as a row of inline fields below. */
+.cwd-form-fields {
+	gap: 0;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	background: var(--paper);
+}
+
+.cwd-form-fields:focus-within {
+	border-color: var(--ink-muted);
+}
+
+.cwd-form-fields > .cwd-form-field {
+	order: 1;
+	gap: 0;
+}
+
+/* The label repeats the textarea placeholder; keep it when the placeholder is blank. */
+.cwd-form-fields > .cwd-form-field:has(textarea[placeholder]:not([placeholder=''])) > .cwd-form-label {
+	display: none;
+}
+
+.cwd-form-fields > .cwd-form-field > .cwd-form-label {
+	padding: 12px 12px 0;
+}
+
+.cwd-form-row {
+	order: 2;
+	gap: 0;
+	border-top: 1px solid var(--line);
+}
+
+.cwd-form-row > * + * {
+	border-left: 1px solid var(--line);
+}
+
+.cwd-form-field-wrapper {
+	flex-direction: row;
+	align-items: center;
+	gap: 0;
+}
+
+.cwd-form-field-wrapper > .cwd-form-field {
+	flex: 1;
+	min-width: 0;
+}
+
+.cwd-form-row .cwd-form-field {
+	flex-flow: row wrap;
+	align-content: flex-start;
+	align-items: center;
+	gap: 0 8px;
+	padding: 0 12px;
+}
+
+.cwd-form-label {
+	flex: none;
+	color: var(--ink-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 24px;
+	white-space: nowrap;
+}
+
+.cwd-form-row .cwd-form-field:focus-within .cwd-form-label {
+	color: var(--ink);
+}
+
+.cwd-form-field input,
+.cwd-form-field textarea {
+	padding: 8px 0;
+	border: 0;
+	border-radius: 0;
+	color: var(--ink);
+	background: none;
+	font: inherit;
+	line-height: 24px;
+}
+
+.cwd-form-row .cwd-form-field input {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+}
+
+.cwd-form-field textarea {
+	display: block;
+	min-height: 96px;
+	padding: 12px;
+}
+
+/* The composer border and the label colour show focus instead of a ring per field. */
+.cwd-form-field input:focus,
+.cwd-form-field textarea:focus,
+.cwd-form-field input:focus-visible,
+.cwd-form-field textarea:focus-visible {
+	outline: 0 !important;
+	box-shadow: none;
+}
+
+@media (forced-colors: active) {
+	.cwd-form-field input:focus-visible,
+	.cwd-form-field textarea:focus-visible {
+		outline: 2px solid Highlight !important;
+		outline-offset: -2px;
+	}
+}
+
+.cwd-form-field input:disabled,
+.cwd-form-field textarea:disabled {
+	background: none;
+	opacity: 0.5;
+}
+
+.cwd-form-input,
+.cwd-reply-textarea {
+	padding: 8px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	color: var(--ink);
+	background: var(--paper);
+	font: inherit;
+	line-height: 24px;
+}
+
+.cwd-form-input:focus,
+.cwd-reply-textarea:focus {
+	border-color: var(--ink-muted);
+	box-shadow: none;
+}
+
+.cwd-form-row .cwd-error-text {
+	flex-basis: 100%;
+	padding-bottom: 8px;
+}
+
+.cwd-form-fields > .cwd-form-field > .cwd-error-text {
+	padding: 0 12px 8px;
+}
+
+/* Sits beside the email input instead of on top of it. */
+.cwd-admin-controls {
+	position: static;
+	flex: none;
+	order: 1;
+	padding-right: 12px;
+}
+
+@media (max-width: 640px) {
+	.cwd-form-row > * + * {
+		border-top: 1px solid var(--line);
+		border-left: 0;
+	}
+}
+
+.cwd-form-field input.cwd-input-error,
+.cwd-form-field textarea.cwd-input-error {
+	border-color: var(--ink);
+}
+
+.cwd-error-text,
+.cwd-turnstile-error {
+	color: var(--ink);
+	font-size: 14px;
+	line-height: 24px;
+}
+
+.cwd-form-actions {
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.cwd-btn {
+	min-height: 40px;
+	padding: 8px 24px;
+	border-radius: var(--radius-sm);
+	font: inherit;
+	font-weight: 500;
+}
+
+.cwd-btn-primary,
+.cwd-btn-primary:hover:not(:disabled),
+.cwd-error-retry,
+.cwd-error-retry:hover {
+	border: 0;
+	color: var(--paper);
+	background: var(--accent);
+}
+
+.cwd-btn-secondary {
+	border: 1px solid var(--line);
+	color: var(--ink);
+	background: none;
+}
+
+.cwd-btn-secondary:hover:not(:disabled),
+.cwd-btn-active {
+	border-color: var(--ink-muted);
+	background: none;
+}
+
+.cwd-btn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.cwd-btn-small {
+	min-height: 32px;
+	padding: 4px 16px;
+	font-size: 14px;
+}
+
+.cwd-btn-text,
+.cwd-admin-controls {
+	font-size: 14px;
+	line-height: 24px;
+}
+
+.cwd-admin-verified {
+	color: var(--accent);
+}
+
+.cwd-preview-container {
+	margin-top: 16px;
+	padding-top: 16px;
+}
+
+.cwd-preview-title {
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.cwd-preview-content {
+	padding: 8px 12px;
+}
+
+/* No emoji packs configured: the picker leaves an empty row. */
+.cwd-emotion-picker-container:not(:has(*)),
+.cwd-reply-emotion-picker-container:not(:has(*)) {
+	display: none;
 }
 
 /* Turnstile runs invisibly; only reserve space when Cloudflare shows a challenge. */
 .cwd-turnstile-container:not(:has(iframe)) {
 	min-height: 0;
 	margin-top: 0;
+}
+
+/* ── List ── */
+
+.cwd-comments-count {
+	margin: 48px 0 0;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--line);
+	color: var(--ink-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 24px;
+}
+
+.cwd-comments-count-number {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.cwd-comment-item {
+	gap: 16px;
+	padding: 24px 0;
+}
+
+.cwd-comment-reply {
+	padding: 16px 0 0;
+	border-bottom: 0;
+}
+
+.cwd-comment-body {
+	min-width: 0;
+}
+
+.cwd-comment-avatar,
+.cwd-comment-reply .cwd-comment-avatar {
+	width: 32px;
+	height: 32px;
+	border-radius: 16px;
+}
+
+.cwd-comment-reply .cwd-comment-avatar {
+	width: 24px;
+	height: 24px;
+	border-radius: 12px;
+}
+
+.cwd-comment-header {
+	gap: 0 16px;
+	min-height: 32px;
+	margin: 0;
+}
+
+.cwd-comment-reply .cwd-comment-header {
+	min-height: 24px;
+}
+
+.cwd-author-name {
+	color: var(--ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.cwd-author-name a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.cwd-author-name a:hover {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.cwd-admin-badge {
+	margin: 0 0 0 8px;
+	padding: 0 8px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	color: var(--ink-muted);
+	background: none;
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.cwd-admin-badge.cwd-admin-badge-icon {
+	border: 0;
+	color: var(--accent);
+}
+
+.cwd-reply-to-separator,
+.cwd-reply-to-author {
+	color: var(--ink-muted);
+	font-size: 14px;
+	font-style: normal;
+}
+
+.cwd-reply-to-separator {
+	margin: 0 4px 0 8px;
+}
+
+.cwd-comment-actions {
+	gap: 16px;
+	color: var(--ink-muted);
+}
+
+/* Time first, then reply and like. */
+.cwd-comment-time {
+	order: -1;
+	font-size: 14px;
+}
+
+.cwd-action-btn,
+.cwd-comment-like-button {
+	min-height: 24px;
+	padding: 0;
+	border: 0;
+	color: var(--ink-muted);
+	background: none;
+	font: inherit;
+	font-size: 14px;
+}
+
+.cwd-action-btn:hover,
+.cwd-comment-like-button:hover {
+	color: var(--ink);
+}
+
+.cwd-comment-like-button-liked,
+.cwd-comment-like-button-liked:hover {
+	color: var(--accent);
+}
+
+.cwd-comment-like-count {
+	padding: 0 0 0 4px;
+}
+
+.cwd-comment-content {
+	margin-top: 4px;
+	color: var(--ink);
+	font-size: 16px;
+	line-height: 28px;
+}
+
+.cwd-comment-reply .cwd-comment-content {
+	margin-top: 0;
+}
+
+.cwd-comment-content a {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.cwd-comment-content code {
+	padding: 0 4px;
+	border-radius: 4px;
+	background: var(--surface);
+	font-family: var(--font-code);
+	font-size: 14px;
+}
+
+.cwd-comment-content pre {
+	padding: 16px;
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-size: 14px;
+	line-height: 24px;
+}
+
+.cwd-comment-content blockquote {
+	margin: 8px 0;
+	padding: 0 16px;
+	border-left: 2px solid var(--line);
+}
+
+.cwd-comment-content img,
+.cwd-comment-content video {
+	border-radius: var(--radius-sm);
+}
+
+.cwd-replies {
+	margin-top: 0;
+	padding-left: 0;
+	border-left: 0;
+}
+
+/* ── Reply editor ── */
+
+.cwd-reply-editor {
+	margin-top: 16px;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.cwd-reply-header {
+	min-height: 24px;
+	margin-bottom: 8px;
+}
+
+.cwd-reply-to {
+	font-size: 14px;
+	font-weight: 400;
+}
+
+.cwd-btn-close,
+.cwd-error-close {
+	width: 24px;
+	height: 24px;
+	border-radius: var(--radius-sm);
+	font-size: 16px;
+}
+
+.cwd-btn-close:hover,
+.cwd-error-close:hover {
+	color: var(--ink);
+	background: none;
+}
+
+.cwd-reply-actions {
+	margin-top: 8px;
+}
+
+/* ── States ── */
+
+.cwd-loading,
+.cwd-empty {
+	justify-content: flex-start;
+	padding: 24px 0;
+	color: var(--ink-muted);
+	text-align: left;
+}
+
+.cwd-empty-icon {
+	display: none;
+}
+
+.cwd-error,
+.cwd-error-inline,
+.cwd-success-inline {
+	padding: 8px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+	color: var(--ink);
+	background: var(--surface);
+	text-align: left;
+}
+
+.cwd-success-inline,
+.cwd-error-inline {
+	margin-bottom: 16px;
+}
+
+.cwd-pagination {
+	justify-content: flex-start;
+	padding: 24px 0 0;
+}
+
+/* ── Admin key dialog ── */
+
+.cwd-modal-overlay {
+	background: color-mix(in srgb, var(--ink) 40%, transparent);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.cwd-modal {
+	border: 1px solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--paper);
+	box-shadow: none;
+}
+
+.cwd-modal-title {
+	padding: 24px 24px 0;
+	border: 0;
+}
+
+.cwd-modal-body {
+	padding: 8px 24px 24px;
+}
+
+.cwd-modal-actions {
+	gap: 8px;
+	padding: 0 24px 24px;
+	border: 0;
+	background: none;
+}
+
+@media (max-width: 640px) {
+	.cwd-comment-item {
+		gap: 12px;
+	}
+
+	.cwd-comment-actions {
+		gap: 12px;
+	}
 }
