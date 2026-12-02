@@ -81,11 +81,15 @@ export default defineConfig({
 			autoTheme: false,
 			enableLog: false,
 			mermaidConfig: {
+				// Keep the pre-12 look: Mermaid 12 defaults to "neo" (shadows), 120px wrapping and uniform node width
+				look: 'classic',
 				themeVariables: mermaidLight,
 				flowchart: {
 					curve: 'basis',
 					padding: 14,
 					htmlLabels: true,
+					wrappingWidth: 200,
+					minNodeWidth: 0,
 				},
 				sequence: {
 					actorMargin: 48,
