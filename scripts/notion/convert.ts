@@ -312,7 +312,7 @@ const ref = ctx.media.get(b.id) ?? null;
     ctx.warn(`image block ${b.id} omitted (media unavailable or failed validation)`);
     return '';
   }
-  const alt = plainText(b.image.caption).replace(/\s+/g, ' ').replace(/[\[\]\\]/g, '\\$&');
+  const alt = escapeMarkdown(escapeHtmlEntity(plainText(b.image.caption).replace(/\s+/g, ' ')));
   const image = `![${alt}](${ref})`;
   const caption = renderRichText(b.image.caption ?? [], ctx).replace(/\s*\n\s*/g, ' ').trim();
   if (!caption) return image;
