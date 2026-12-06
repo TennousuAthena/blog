@@ -342,7 +342,7 @@ function renderCallout(node: BlockNode, ctx: ConvertContext): string {
   const text = renderRichText(b.callout.rich_text, ctx);
   const body = renderBlocks(node.children, ctx).trimEnd();
   const content = [text, body].filter((s) => s !== '').join('\n\n');
-  const icon = emoji ? `<span class="callout__icon" aria-hidden="true">${emoji.trim()}</span>\n` : '';
+  const icon = emoji ? `<span class="callout__icon">${emoji.trim()}</span>\n` : '';
   return `<aside class="callout">\n${icon}<div class="callout__body">\n\n${content}\n\n</div>\n</aside>`;
 }
 
