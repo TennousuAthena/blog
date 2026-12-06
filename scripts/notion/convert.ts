@@ -245,11 +245,12 @@ function renderListGroup(nodes: BlockNode[], ordered: boolean, ctx: ConvertConte
       marker = ordered ? '1.' : '-';
     }
     lines.push(`${marker} ${text}`);
-    const nested = node.children.filter((c) => isListType(c.block.type));
-    if (nested.length > 0) {
-      const nestedOrdered = nested[0].block.type === 'numbered_list_item';
-      const nestedStr = renderListGroup(nested, nestedOrdered, ctx);
-      for (const nl of nestedStr.split('\n')) lines.push(`  ${nl}`);
+    const body = renderBlocks(node.children, ctx).trimEnd();
+    if (body) {
+      // Non-list children (paragraphs, code, images) need a blank line to stay inside the item.
+      if (!node.children.every((c) => isListType(c.block.type))) lines.push('');
+      const indent = ' '.repeat(ordered && b.type !== 'to_do' ? 3 : 2);
+      for (const nl of body.split('\n')) lines.push(nl ? `${indent}${nl}` : '');
     }
   }
   return lines.join('\n');
@@ -261,13 +262,16 @@ function renderTable(node: BlockNode, ctx: ConvertContext): string {
   const rows = node.children;
   if (rows.length === 0) return '';
   const hasHeader = b.table.has_column_header;
+  const hasRowHeader = b.table.has_row_header;
   const out: string[] = ['<table>'];
   rows.forEach((rowNode, ri) => {
     const row = rowNode.block;
     if (row.type !== 'table_row') return;
-    const tag = hasHeader && ri === 0 ? 'th' : 'td';
     const cells = row.table_row.cells
-      .map((cell) => `    <${tag}>${renderRichText(cell, ctx)}</${tag}>`)
+      .map((cell, ci) => {
+        const tag = (hasHeader && ri === 0) || (hasRowHeader && ci === 0) ? 'th' : 'td';
+        return `    <${tag}>${renderRichText(cell, ctx)}</${tag}>`;
+      })
       .join('\n');
     out.push(`  <tr>\n${cells}\n  </tr>`);
   });
@@ -336,16 +340,21 @@ function renderCallout(node: BlockNode, ctx: ConvertContext): string {
   }
   const text = renderRichText(b.callout.rich_text, ctx);
   const body = renderBlocks(node.children, ctx).trimEnd();
-  const quoted = `> ${emoji}${text}`.replace(/\n/g, '\n> ');
-  return body ? `${quoted}\n\n${body}` : quoted;
+  const content = [text, body].filter((s) => s !== '').join('\n\n');
+  const icon = emoji ? `<span class="callout__icon" aria-hidden="true">${emoji.trim()}</span>\n` : '';
+  return `<aside class="callout">\n${icon}<div class="callout__body">\n\n${content}\n\n</div>\n</aside>`;
 }
 
-function renderQuote(b: BlockObjectResponse, ctx: ConvertContext): string {
+function renderQuote(node: BlockNode, ctx: ConvertContext): string {
+  const b = node.block;
   if (b.type !== 'quote') return '';
   const text = renderRichText(b.quote.rich_text, ctx);
-  return text
+  const body = renderBlocks(node.children, ctx).trimEnd();
+  return [text, body]
+    .filter((s) => s !== '')
+    .join('\n\n')
     .split('\n')
-    .map((l) => `> ${l}`)
+    .map((l) => (l ? `> ${l}` : '>'))
     .join('\n');
 }
 
@@ -399,7 +408,10 @@ function renderBlock(node: BlockNode, ctx: ConvertContext): string {
   const b = node.block;
   switch (b.type) {
     case 'paragraph':
-      return renderRichText(b.paragraph.rich_text, ctx);
+      // Indented blocks under a paragraph are its children; keep them as following content.
+      return [renderRichText(b.paragraph.rich_text, ctx), renderBlocks(node.children, ctx).trimEnd()]
+        .filter((s) => s !== '')
+        .join('\n\n');
     case 'heading_1':
       return renderHeading(1, b.heading_1.rich_text, node, ctx);
     case 'heading_2':
@@ -409,7 +421,7 @@ function renderBlock(node: BlockNode, ctx: ConvertContext): string {
     case 'heading_4':
       return renderHeading(4, b.heading_4.rich_text, node, ctx);
     case 'quote':
-      return renderQuote(b, ctx);
+      return renderQuote(node, ctx);
     case 'callout':
       return renderCallout(node, ctx);
     case 'toggle':

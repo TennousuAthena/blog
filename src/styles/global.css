@@ -286,7 +286,7 @@ td {
 }
 
 .prose figcaption {
-	margin-top: 8px;
+	margin-top: 12px;
 	color: var(--ink-muted);
 	font-size: 14px;
 	line-height: 24px;
@@ -294,23 +294,95 @@ td {
 }
 
 .prose details {
-	margin: 24px 0;
-	padding: 8px 16px;
-	border: 1px solid var(--line);
-	border-radius: var(--radius-sm);
+	--icon-chevron-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6l-6 6'/%3E%3C/svg%3E");
+	margin: 0 0 24px;
 }
 
 .prose summary {
+	position: relative;
+	padding-left: 28px;
 	font-weight: 500;
+	list-style: none;
 	cursor: pointer;
 }
 
-.prose details[open] > summary {
-	margin-bottom: 8px;
+.prose summary::-webkit-details-marker {
+	display: none;
+}
+
+.prose summary::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 24px;
+	height: 1lh;
+	background: var(--ink-muted);
+	-webkit-mask: var(--icon-chevron-right) center / 18px no-repeat;
+	mask: var(--icon-chevron-right) center / 18px no-repeat;
+	transition: transform 0.2s ease;
+}
+
+.prose summary:hover::before {
+	background: var(--ink);
+}
+
+.prose details[open] > summary::before {
+	transform: rotate(90deg);
+}
+
+.prose details > :not(summary) {
+	margin-left: 28px;
+}
+
+.prose details > summary + * {
+	margin-top: 8px;
 }
 
 .prose details > :last-child {
-	margin-bottom: 8px;
+	margin-bottom: 0;
+}
+
+.prose blockquote {
+	padding-left: 20px;
+	border-left: 4px solid var(--line);
+}
+
+.prose .callout {
+	display: flex;
+	gap: 12px;
+	margin: 0 0 24px;
+	padding: 16px;
+	border-radius: var(--radius-md);
+	background: var(--surface);
+}
+
+.prose .callout__icon {
+	flex: none;
+	width: 24px;
+	text-align: center;
+}
+
+.prose .callout__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.prose .callout__body > :last-child {
+	margin-bottom: 0;
+}
+
+@media (forced-colors: active) {
+	.prose summary::before {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prose summary::before {
+		transition: none;
+	}
 }
 
 .prose a {
