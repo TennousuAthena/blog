@@ -273,6 +273,46 @@ td {
 	border-radius: var(--radius-md);
 }
 
+.prose figure {
+	margin: 32px 0;
+}
+
+.prose figure > p {
+	margin: 0;
+}
+
+.prose figure img {
+	margin: 0 auto;
+}
+
+.prose figcaption {
+	margin-top: 8px;
+	color: var(--ink-muted);
+	font-size: 14px;
+	line-height: 24px;
+	text-align: center;
+}
+
+.prose details {
+	margin: 24px 0;
+	padding: 8px 16px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-sm);
+}
+
+.prose summary {
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.prose details[open] > summary {
+	margin-bottom: 8px;
+}
+
+.prose details > :last-child {
+	margin-bottom: 8px;
+}
+
 .prose a {
 	text-decoration: underline;
 	text-decoration-thickness: 1px;

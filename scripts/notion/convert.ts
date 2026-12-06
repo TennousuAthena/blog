@@ -312,8 +312,11 @@ const ref = ctx.media.get(b.id) ?? null;
     ctx.warn(`image block ${b.id} omitted (media unavailable or failed validation)`);
     return '';
   }
-  const alt = plainText(b.image.caption);
-  return `![${alt}](${ref})`;
+  const alt = plainText(b.image.caption).replace(/\s+/g, ' ').replace(/[\[\]\\]/g, '\\$&');
+  const image = `![${alt}](${ref})`;
+  const caption = renderRichText(b.image.caption ?? [], ctx).replace(/\s*\n\s*/g, ' ').trim();
+  if (!caption) return image;
+  return `<figure>\n\n${image}\n\n<figcaption>${caption}</figcaption>\n</figure>`;
 }
 
 function renderToggle(node: BlockNode, ctx: ConvertContext): string {
@@ -385,19 +388,26 @@ function renderUnsupportedMediaLink(b: BlockObjectResponse, ctx: ConvertContext)
   return `[${url}](${url})`;
 }
 
+/** A toggle heading keeps its place in the outline; its children follow as regular content. */
+function renderHeading(level: 1 | 2 | 3 | 4, richText: RichTextItemResponse[], node: BlockNode, ctx: ConvertContext): string {
+  const heading = `${headingMarker(level)} ${renderRichText(richText, ctx)}`;
+  const body = renderBlocks(node.children, ctx).trimEnd();
+  return body ? `${heading}\n\n${body}` : heading;
+}
+
 function renderBlock(node: BlockNode, ctx: ConvertContext): string {
   const b = node.block;
   switch (b.type) {
     case 'paragraph':
       return renderRichText(b.paragraph.rich_text, ctx);
     case 'heading_1':
-      return `${headingMarker(1)} ${renderRichText(b.heading_1.rich_text, ctx)}`;
+      return renderHeading(1, b.heading_1.rich_text, node, ctx);
     case 'heading_2':
-      return `${headingMarker(2)} ${renderRichText(b.heading_2.rich_text, ctx)}`;
+      return renderHeading(2, b.heading_2.rich_text, node, ctx);
     case 'heading_3':
-      return `${headingMarker(3)} ${renderRichText(b.heading_3.rich_text, ctx)}`;
+      return renderHeading(3, b.heading_3.rich_text, node, ctx);
     case 'heading_4':
-      return `${headingMarker(4)} ${renderRichText(b.heading_4.rich_text, ctx)}`;
+      return renderHeading(4, b.heading_4.rich_text, node, ctx);
     case 'quote':
       return renderQuote(b, ctx);
     case 'callout':
