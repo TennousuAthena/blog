@@ -286,10 +286,10 @@ td {
 }
 
 .prose figcaption {
-	margin-top: 12px;
+	margin-top: 4px;
 	color: var(--ink-muted);
 	font-size: 14px;
-	line-height: 24px;
+	line-height: 20px;
 	text-align: center;
 }
 
