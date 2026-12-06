@@ -248,7 +248,8 @@ function renderListGroup(nodes: BlockNode[], ordered: boolean, ctx: ConvertConte
     const body = renderBlocks(node.children, ctx).trimEnd();
     if (body) {
       // Non-list children (paragraphs, code, images) need a blank line to stay inside the item.
-      if (!node.children.every((c) => isListType(c.block.type))) lines.push('');
+      // An empty item must not be followed by a blank line, or its content falls out of the list.
+      if (text !== '' && !node.children.every((c) => isListType(c.block.type))) lines.push('');
       const indent = ' '.repeat(ordered && b.type !== 'to_do' ? 3 : 2);
       for (const nl of body.split('\n')) lines.push(nl ? `${indent}${nl}` : '');
     }
